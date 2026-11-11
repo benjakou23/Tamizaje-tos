@@ -1,0 +1,4 @@
+{
+  "umbral": 0.5,
+  "nota": "Valor de prueba. Reemplazar por el umbral del modelo final al integrar el clasificador real."
+}
