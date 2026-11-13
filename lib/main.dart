@@ -21,7 +21,7 @@ class EpocTosApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Tamizaje de tos',
+      title: 'Tamizaje por tos',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         useMaterial3: true,

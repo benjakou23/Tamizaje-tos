@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../modelos/resultado_tos.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
+import 'acerca_de.dart';
 import 'consentimiento.dart';
+import 'textos.dart';
 import 'grabacion.dart';
 import 'historial.dart';
 
@@ -27,7 +30,7 @@ class Inicio extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Tamizaje de tos')),
+      appBar: AppBar(title: const Text(nombreApp)),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -37,7 +40,7 @@ class Inicio extends StatelessWidget {
               const Spacer(),
               Icon(Icons.graphic_eq, size: 72, color: tema.colorScheme.primary),
               const SizedBox(height: 16),
-              Text('Tamizaje de tos', textAlign: TextAlign.center, style: tema.textTheme.headlineMedium),
+              Text(nombreApp, textAlign: TextAlign.center, style: tema.textTheme.headlineMedium),
               const SizedBox(height: 32),
               FilledButton.icon(
                 onPressed: () => _analizar(context),
@@ -51,9 +54,16 @@ class Inicio extends StatelessWidget {
                 icon: const Icon(Icons.history),
                 label: const Text('Historial'),
               ),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const AcercaDe())),
+                icon: const Icon(Icons.info_outline),
+                label: const Text('Acerca de'),
+              ),
               const Spacer(),
               Text(
-                'Herramienta de tamizaje experimental. No sustituye una consulta médica.',
+                mensajeOrientativo,
                 textAlign: TextAlign.center,
                 style: tema.textTheme.bodySmall,
               ),
