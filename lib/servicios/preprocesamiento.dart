@@ -76,7 +76,13 @@ class _Fft {
 /// [audio]: muestras en [-1, 1] a 16 kHz, mono (equivale a int16/32768).
 /// [fb]: 128*513 (fila = banda). [win]: Hann de 1024.
 /// Devuelve 128*313 valores en orden [banda][tramo].
-Float32List preprocesar(Float32List audio, Float32List fb, Float32List win) {
+Float32List preprocesar(Float32List audio, Float32List fb, Float32List win) =>
+    logMelDeVentana(prepararVentana(audio).ventana, fb, win);
+
+/// Pasos 1-3: normalización por pico, ventana de 5 s (de mayor energía, o con
+/// relleno de ceros) y cuantización. Devuelve la ventana (int16/32767) y su
+/// muestra de inicio en la grabación (0 si el audio dura 5 s o menos).
+({Float64List ventana, int inicio}) prepararVentana(Float32List audio) {
   final n = audio.length;
 
   // 1) normalización por pico (sobre la grabación completa)
@@ -95,6 +101,7 @@ Float32List preprocesar(Float32List audio, Float32List fb, Float32List win) {
 
   // 2) ventana de 5 s
   final w = Float64List(kWin);
+  var start0 = 0;
   if (n <= kWin) {
     for (var i = 0; i < n; i++) {
       w[i] = x[i];
@@ -113,6 +120,7 @@ Float32List preprocesar(Float32List audio, Float32List fb, Float32List win) {
         start = s;
       }
     }
+    start0 = start;
     for (var i = 0; i < kWin; i++) {
       w[i] = x[start + i];
     }
@@ -123,6 +131,13 @@ Float32List preprocesar(Float32List audio, Float32List fb, Float32List win) {
     w[i] = (w[i] * 32767.0).truncate() / 32767.0;
   }
 
+  return (ventana: w, inicio: start0);
+}
+
+/// Pasos 4-5: [w] es la ventana de 80000 muestras ya cuantizada (int16/32767).
+/// STFT con relleno de ceros, potencia, banco Mel, log y estandarización.
+/// Devuelve 128*313 valores en orden [banda][tramo].
+Float32List logMelDeVentana(Float64List w, Float32List fb, Float32List win) {
   // 4) STFT + potencia + Mel + log
   final fft = _Fft(kNFft);
   final re = Float64List(kNFft);

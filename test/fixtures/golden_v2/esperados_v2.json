@@ -1,0 +1,66 @@
+{
+ "goldens": [
+  {
+   "archivo": "golden_00.wav",
+   "bin": "golden_00_logmel_f32le.bin",
+   "pico_int16": 32767,
+   "prob_tflite": 0.7931920289993286
+  },
+  {
+   "archivo": "golden_01.wav",
+   "bin": "golden_01_logmel_f32le.bin",
+   "pico_int16": 32767,
+   "prob_tflite": 0.5401005744934082
+  },
+  {
+   "archivo": "golden_02.wav",
+   "bin": "golden_02_logmel_f32le.bin",
+   "pico_int16": 32767,
+   "prob_tflite": 0.48177340626716614
+  },
+  {
+   "archivo": "golden_03.wav",
+   "bin": "golden_03_logmel_f32le.bin",
+   "pico_int16": 32767,
+   "prob_tflite": 0.6235775947570801
+  },
+  {
+   "archivo": "golden_04.wav",
+   "bin": "golden_04_logmel_f32le.bin",
+   "pico_int16": 32767,
+   "prob_tflite": 0.7773274183273315
+  },
+  {
+   "archivo": "golden_05.wav",
+   "bin": "golden_05_logmel_f32le.bin",
+   "pico_int16": 32767,
+   "prob_tflite": 0.5836295485496521
+  }
+ ],
+ "largos": [
+  {
+   "archivo": "largo_00.wav",
+   "bin": "largo_00_logmel_f32le.bin",
+   "fuente_golden": 0,
+   "pico_int16": 9830,
+   "inicio_muestra": 24160,
+   "prob_tflite": 0.7786607146263123
+  },
+  {
+   "archivo": "largo_01.wav",
+   "bin": "largo_01_logmel_f32le.bin",
+   "fuente_golden": 2,
+   "pico_int16": 9830,
+   "inicio_muestra": 27680,
+   "prob_tflite": 0.4273556172847748
+  },
+  {
+   "archivo": "largo_02.wav",
+   "bin": "largo_02_logmel_f32le.bin",
+   "fuente_golden": 3,
+   "pico_int16": 9830,
+   "inicio_muestra": 64960,
+   "prob_tflite": 0.597305178642273
+  }
+ ]
+}
