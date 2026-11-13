@@ -58,6 +58,16 @@ class Almacenamiento {
       'ajustes', {'clave': claveConsentimiento, 'valor': '1'},
       conflictAlgorithm: ConflictAlgorithm.replace);
 
+  /// Valor guardado en la tabla `ajustes`, o null si no existe.
+  Future<String?> leerAjuste(String clave) async {
+    final f = await _db.query('ajustes', where: 'clave = ?', whereArgs: [clave]);
+    return f.isEmpty ? null : f.first['valor'] as String;
+  }
+
+  Future<void> guardarAjuste(String clave, String valor) => _db.insert(
+      'ajustes', {'clave': clave, 'valor': valor},
+      conflictAlgorithm: ConflictAlgorithm.replace);
+
   Future<void> guardarRegistro(RegistroHistorial r) =>
       _db.insert('registros', r.aMapa());
 

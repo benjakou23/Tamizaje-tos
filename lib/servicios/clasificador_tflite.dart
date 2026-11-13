@@ -9,6 +9,21 @@ import 'clasificador.dart';
 import 'clasificador_logica.dart';
 import 'preprocesamiento.dart';
 
+/// Tiempos de [ClasificadorTflite.medir], en microsegundos.
+class TiemposMicros {
+  const TiemposMicros({
+    required this.preprocesoUs,
+    required this.tensorUs,
+    required this.inferenciaUs,
+    required this.totalUs,
+  });
+
+  final int preprocesoUs;
+  final int tensorUs;
+  final int inferenciaUs;
+  final int totalUs;
+}
+
 /// Clasificador real: CNN propia (TFLite) sobre log-Mel.
 /// Entrada float32 [1,128,313,1]; salida float32 [1,1] (sigmoide).
 class ClasificadorTflite implements Clasificador {
@@ -96,6 +111,31 @@ class ClasificadorTflite implements Clasificador {
     reloj.reset();
     final puntuacion = _inferir(logMel);
     return _resultado(puntuacion, preprocesoMs, reloj.elapsedMilliseconds);
+  }
+
+  /// SOLO DIAGNÓSTICO (benchmark): mide por separado, en microsegundos, el
+  /// preproceso (incluye el arranque del Isolate), la construcción del tensor
+  /// de entrada y `interpreter.run`. No altera [clasificar].
+  Future<TiemposMicros> medir(Float32List audio16k) async {
+    final fb = _fb;
+    final win = _win;
+    final total = Stopwatch()..start();
+    final parcial = Stopwatch()..start();
+    final logMel = await Isolate.run(() => preprocesar(audio16k, fb, win));
+    final preprocesoUs = parcial.elapsedMicroseconds;
+    parcial.reset();
+    final entrada = construirEntrada(logMel);
+    final tensorUs = parcial.elapsedMicroseconds;
+    parcial.reset();
+    final salida = List.generate(1, (_) => List.filled(1, 0.0));
+    _interprete.run(entrada, salida);
+    final inferenciaUs = parcial.elapsedMicroseconds;
+    return TiemposMicros(
+      preprocesoUs: preprocesoUs,
+      tensorUs: tensorUs,
+      inferenciaUs: inferenciaUs,
+      totalUs: total.elapsedMicroseconds,
+    );
   }
 
   void close() => _interprete.close();
