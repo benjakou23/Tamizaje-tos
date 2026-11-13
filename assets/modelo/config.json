@@ -1,0 +1,25 @@
+{
+ "modelo": "cnn_propia_rango_dinamico.tflite",
+ "umbral_decision": 0.6199,
+ "sr": 16000,
+ "ventana_muestras": 80000,
+ "n_fft": 1024,
+ "hop": 256,
+ "n_mels": 128,
+ "frames": 313,
+ "pad_mode": "constant",
+ "epsilon_log": 1e-06,
+ "ventana": "hann_periodica",
+ "recorte": "normalizar por pico; si dura mas de 5 s elegir la ventana de 5 s con mayor energia (paso de 160 muestras); si dura menos rellenar con ceros",
+ "forma_entrada": [
+  1,
+  128,
+  313,
+  1
+ ],
+ "mensaje_fijo": "Resultado orientativo. No reemplaza una evaluación médica.",
+ "archivos": {
+  "filtros": "mel_filterbank_128x513_f32le.bin",
+  "ventana": "hann_1024_f32le.bin"
+ }
+}

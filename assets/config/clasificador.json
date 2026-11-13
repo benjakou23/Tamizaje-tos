@@ -1,4 +1,5 @@
 {
-  "umbral": 0.5,
-  "nota": "Valor de prueba. Reemplazar por el umbral del modelo final al integrar el clasificador real."
+  "umbral": 0.6199,
+  "modelo": "cnn_propia_rango_dinamico.tflite",
+  "nota": "Umbral elegido en validación para el modelo final (cnn_propia_rango_dinamico)."
 }
