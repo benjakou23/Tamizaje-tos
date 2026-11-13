@@ -1,0 +1,14 @@
+[
+ {
+  "archivo": "largo_00.wav",
+  "prob_tflite": 0.7786607146263123
+ },
+ {
+  "archivo": "largo_01.wav",
+  "prob_tflite": 0.4273556172847748
+ },
+ {
+  "archivo": "largo_02.wav",
+  "prob_tflite": 0.597305178642273
+ }
+]

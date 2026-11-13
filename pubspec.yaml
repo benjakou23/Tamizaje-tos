@@ -59,6 +59,7 @@ flutter:
     - assets/config/clasificador.json
     - assets/modelo/
     - assets/modelo/golden/
+    - assets/modelo/autoprueba/
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
   # the material Icons class.

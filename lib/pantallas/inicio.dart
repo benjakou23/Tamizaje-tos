@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import '../modelos/resultado_tos.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
+import '../servicios/clasificador_tflite.dart';
 import 'acerca_de.dart';
+import 'autoprueba.dart';
 import 'consentimiento.dart';
 import 'textos.dart';
 import 'grabacion.dart';
@@ -61,6 +63,13 @@ class Inicio extends StatelessWidget {
                 icon: const Icon(Icons.info_outline),
                 label: const Text('Acerca de'),
               ),
+              if (clasificador case final ClasificadorTflite c)
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context)
+                      .push(MaterialPageRoute(builder: (_) => Autoprueba(clasificador: c))),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Autoprueba del modelo'),
+                ),
               const Spacer(),
               Text(
                 mensajeOrientativo,

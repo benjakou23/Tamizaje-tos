@@ -70,7 +70,8 @@ teléfono real.
 
 - **COUGHVID** (licencia CC BY 4.0): datos de entrenamiento y audios de prueba.
   Artículo: https://www.nature.com/articles/s41597-021-00937-4 · DOI: 10.5281/zenodo.7024894
-- **Coswara** (licencia CC BY-NC-ND 4.0): validación externa.
+- **Coswara** (licencia CC BY-NC-ND 4.0): se evaluó con sus datos para medir el
+  comportamiento del modelo con datos externos; el rendimiento fue limitado.
   https://github.com/iiscleap/Coswara-Data. La aplicación no incluye audios de Coswara.
 
 ## Datos personales

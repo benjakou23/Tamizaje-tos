@@ -29,6 +29,9 @@ class Grabadora {
       encoder: AudioEncoder.pcm16bits,
       sampleRate: sampleRate,
       numChannels: 1,
+      autoGain: false,
+      echoCancel: false,
+      noiseSuppress: false,
     ));
     _sub = flujo.listen((chunk) {
       if (_bytes.length >= maxSegundos * sampleRate * 2) return;

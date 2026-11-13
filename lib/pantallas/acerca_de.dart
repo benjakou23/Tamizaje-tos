@@ -17,11 +17,13 @@ class AcercaDe extends StatelessWidget {
       '• Artículo: https://www.nature.com/articles/s41597-021-00937-4\n'
       '• DOI: 10.5281/zenodo.7024894\n\n'
       'Validación externa\n'
-      'Se validó con el conjunto de datos Coswara (licencia CC BY-NC-ND 4.0): '
+      'Se evaluó con datos de Coswara (licencia CC BY-NC-ND 4.0) para medir su '
+      'comportamiento con datos externos; el rendimiento fue limitado.\n'
       'https://github.com/iiscleap/Coswara-Data\n'
       'La aplicación no incluye ningún audio de Coswara.\n\n'
       'Audios de prueba\n'
-      'Los audios de prueba incluidos en la aplicación provienen de COUGHVID.\n\n'
+      'Los audios de prueba incluidos en la aplicación provienen de COUGHVID '
+      '(licencia CC BY 4.0).\n\n'
       '$mensajeOrientativo';
 
   @override

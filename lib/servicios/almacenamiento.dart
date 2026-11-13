@@ -44,14 +44,18 @@ class Almacenamiento {
     await db.execute('ALTER TABLE $tabla ADD COLUMN $columna $tipo');
   }
 
+  /// Clave del consentimiento vigente. Se cambia cuando cambia el texto del
+  /// consentimiento; la clave anterior ('consentimiento') se conserva sin usar.
+  static const String claveConsentimiento = 'consentimiento_v2';
+
   Future<bool> consentimientoAceptado() async {
     final f = await _db
-        .query('ajustes', where: 'clave = ?', whereArgs: ['consentimiento']);
+        .query('ajustes', where: 'clave = ?', whereArgs: [claveConsentimiento]);
     return f.isNotEmpty && f.first['valor'] == '1';
   }
 
   Future<void> guardarConsentimiento() => _db.insert(
-      'ajustes', {'clave': 'consentimiento', 'valor': '1'},
+      'ajustes', {'clave': claveConsentimiento, 'valor': '1'},
       conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<void> guardarRegistro(RegistroHistorial r) =>

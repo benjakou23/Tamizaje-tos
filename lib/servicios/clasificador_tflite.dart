@@ -6,6 +6,7 @@ import 'package:tflite_flutter/tflite_flutter.dart';
 
 import '../modelos/resultado_tos.dart';
 import 'clasificador.dart';
+import 'clasificador_logica.dart';
 import 'preprocesamiento.dart';
 
 /// Clasificador real: CNN propia (TFLite) sobre log-Mel.
@@ -41,14 +42,12 @@ class ClasificadorTflite implements Clasificador {
     try {
       final ent = interprete.getInputTensor(0);
       final sal = interprete.getOutputTensor(0);
-      if (!_igual(ent.shape, const [1, kMels, kFrames, 1]) || ent.type != TensorType.float32) {
-        throw StateError('Entrada del modelo: se esperaba float32 '
-            '[1, $kMels, $kFrames, 1] y se encontró ${ent.type} ${ent.shape}');
-      }
-      if (!_igual(sal.shape, const [1, 1]) || sal.type != TensorType.float32) {
-        throw StateError('Salida del modelo: se esperaba float32 [1, 1] '
-            'y se encontró ${sal.type} ${sal.shape}');
-      }
+      validarFormasTensores(
+        formaEntradaReal: ent.shape,
+        tipoEntrada: ent.type.name,
+        formaSalidaReal: sal.shape,
+        tipoSalida: sal.type.name,
+      );
     } catch (_) {
       interprete.close();
       rethrow;
@@ -56,27 +55,22 @@ class ClasificadorTflite implements Clasificador {
     return ClasificadorTflite._(interprete, fb, win, cfg.umbral);
   }
 
-  static bool _igual(List<int> a, List<int> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i] != b[i]) return false;
-    }
-    return true;
-  }
-
   /// [x]: 128*313 valores, orden [banda][tramo] (índice = banda*313 + tramo).
   double _inferir(Float32List x) {
-    final entrada = List.generate(
-      1,
-      (_) => List.generate(
-        kMels,
-        (m) => List.generate(kFrames, (t) => [x[m * kFrames + t]]),
-      ),
-    );
+    final entrada = construirEntrada(x);
     final salida = List.generate(1, (_) => List.filled(1, 0.0));
     _interprete.run(entrada, salida);
     return (salida[0][0] as num).toDouble();
   }
+
+  ResultadoTos _resultado(double puntuacion, int preprocesoMs, int inferenciaMs) =>
+      ResultadoTos(
+        puntuacion: puntuacion,
+        alerta: esAlerta(puntuacion, umbral),
+        umbral: umbral,
+        preprocesoMs: preprocesoMs,
+        inferenciaMs: inferenciaMs,
+      );
 
   @override
   Future<ResultadoTos> clasificar(Float32List audio16k) async {
@@ -88,14 +82,20 @@ class ClasificadorTflite implements Clasificador {
     final preprocesoMs = reloj.elapsedMilliseconds;
     reloj.reset();
     final puntuacion = _inferir(logMel);
-    final inferenciaMs = reloj.elapsedMilliseconds;
-    return ResultadoTos(
-      puntuacion: puntuacion,
-      alerta: puntuacion >= umbral,
-      umbral: umbral,
-      preprocesoMs: preprocesoMs,
-      inferenciaMs: inferenciaMs,
-    );
+    return _resultado(puntuacion, preprocesoMs, reloj.elapsedMilliseconds);
+  }
+
+  /// SOLO DIAGNÓSTICO (autoprueba): salta los pasos 1-3 y parte de una ventana
+  /// de 80000 muestras ya cuantizada (int16/32767). No se usa en el flujo normal.
+  Future<ResultadoTos> puntuacionDeVentana(Float64List ventanaCuantizada) async {
+    final fb = _fb;
+    final win = _win;
+    final reloj = Stopwatch()..start();
+    final logMel = await Isolate.run(() => logMelDeVentana(ventanaCuantizada, fb, win));
+    final preprocesoMs = reloj.elapsedMilliseconds;
+    reloj.reset();
+    final puntuacion = _inferir(logMel);
+    return _resultado(puntuacion, preprocesoMs, reloj.elapsedMilliseconds);
   }
 
   void close() => _interprete.close();
