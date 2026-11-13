@@ -11,18 +11,20 @@ abstract class Clasificador {
   Future<ResultadoTos> clasificar(Float32List audio16k);
 }
 
-/// Umbral de decisión, leído de assets/config/clasificador.json para poder
-/// reemplazarlo sin tocar el código.
-Future<double> cargarUmbral() async {
+/// Configuración leída de assets/config/clasificador.json.
+Future<({double umbral, String modelo})> cargarConfig() async {
   final texto = await rootBundle.loadString('assets/config/clasificador.json');
-  return (jsonDecode(texto)['umbral'] as num).toDouble();
+  final j = jsonDecode(texto) as Map<String, dynamic>;
+  return (umbral: (j['umbral'] as num).toDouble(), modelo: j['modelo'] as String);
 }
 
-/// Clasificador de prueba: probabilidad pseudoaleatoria estable según el
+/// Umbral de decisión, leído de assets/config/clasificador.json.
+Future<double> cargarUmbral() async => (await cargarConfig()).umbral;
+
+/// Clasificador de prueba: puntuación pseudoaleatoria estable según el
 /// contenido del audio (el mismo audio da siempre el mismo resultado).
-///
-/// TODO: aquí irá el clasificador real (ONNX Runtime): CNN + OPERA-CE con el
-/// log-Mel del modelo, primeros 8 s del audio, y el umbral del modelo final.
+/// Solo se conserva porque lo usa test/clasificador_test.dart (se reescribe en
+/// la Etapa 5).
 class ClasificadorSimulado implements Clasificador {
   ClasificadorSimulado({required this.umbral});
 
@@ -38,8 +40,11 @@ class ClasificadorSimulado implements Clasificador {
     }
     final p = (h % 10000) / 10000.0;
     return ResultadoTos(
-      probabilidad: p,
-      categoria: p >= umbral ? CategoriaRiesgo.alto : CategoriaRiesgo.bajo,
+      puntuacion: p,
+      alerta: p >= umbral,
+      umbral: umbral,
+      preprocesoMs: 0,
+      inferenciaMs: 0,
     );
   }
 }

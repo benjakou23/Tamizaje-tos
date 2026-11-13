@@ -10,7 +10,7 @@ void main() {
     final c = ClasificadorSimulado(umbral: 0.5);
     final a = await c.clasificar(audio);
     final b = await c.clasificar(audio);
-    expect(a.probabilidad, b.probabilidad);
-    expect(a.categoria, a.probabilidad >= 0.5 ? CategoriaRiesgo.alto : CategoriaRiesgo.bajo);
+    expect(a.puntuacion, b.puntuacion);
+    expect(a.categoria, a.puntuacion >= 0.5 ? CategoriaResultado.posibleAnomalia : CategoriaResultado.sinPatronDeAlerta);
   });
 }

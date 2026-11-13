@@ -1,10 +1,31 @@
-/// Categoría de riesgo que muestra la app. Nunca se usa "sano" ni "sin EPOC".
-enum CategoriaRiesgo { alto, bajo }
+/// Las dos categorías que muestra la app. No son un diagnóstico.
+enum CategoriaResultado {
+  posibleAnomalia('Posible anomalía respiratoria'),
+  sinPatronDeAlerta('Sin patrón de alerta');
+
+  const CategoriaResultado(this.etiqueta);
+  final String etiqueta;
+}
 
 class ResultadoTos {
-  const ResultadoTos({required this.probabilidad, required this.categoria});
+  const ResultadoTos({
+    required this.puntuacion,
+    required this.alerta,
+    required this.umbral,
+    required this.preprocesoMs,
+    required this.inferenciaMs,
+  });
 
-  /// Probabilidad estimada por el clasificador (0 a 1).
-  final double probabilidad;
-  final CategoriaRiesgo categoria;
+  /// Salida del modelo (0 a 1). NO es una probabilidad de enfermedad ni una
+  /// medida de certeza clínica.
+  final double puntuacion;
+
+  /// `puntuacion >= umbral`.
+  final bool alerta;
+  final double umbral;
+  final int preprocesoMs;
+  final int inferenciaMs;
+
+  CategoriaResultado get categoria =>
+      alerta ? CategoriaResultado.posibleAnomalia : CategoriaResultado.sinPatronDeAlerta;
 }

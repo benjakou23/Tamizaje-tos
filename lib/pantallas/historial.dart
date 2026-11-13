@@ -58,7 +58,7 @@ class _HistorialState extends State<Historial> {
                           separatorBuilder: (_, _) => const Divider(height: 1),
                           itemBuilder: (_, i) {
                             final r = lista[i];
-                            final alto = r.categoria == CategoriaRiesgo.alto;
+                            final alto = r.categoria == CategoriaResultado.posibleAnomalia;
                             final seg = (r.duracion.inMilliseconds / 1000).toStringAsFixed(1);
                             return ListTile(
                               leading: Icon(alto ? Icons.warning_amber : Icons.check_circle_outline),

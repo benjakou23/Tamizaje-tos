@@ -10,7 +10,7 @@ class PantallaResultado extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
-    final alto = resultado.categoria == CategoriaRiesgo.alto;
+    final alto = resultado.categoria == CategoriaResultado.posibleAnomalia;
     final titulo = alto ? 'Riesgo alto' : 'Riesgo bajo';
     final mensaje = alto
         ? 'Se recomienda una espirometría. Consulta con un profesional de salud.'

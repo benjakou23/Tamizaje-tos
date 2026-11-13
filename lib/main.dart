@@ -3,13 +3,12 @@ import 'package:flutter/material.dart';
 import 'pantallas/inicio.dart';
 import 'servicios/almacenamiento.dart';
 import 'servicios/clasificador.dart';
+import 'servicios/clasificador_tflite.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final almacenamiento = await Almacenamiento.abrir();
-  final umbral = await cargarUmbral();
-  // TODO: reemplazar por el clasificador real (ONNX Runtime) cuando esté listo.
-  final Clasificador clasificador = ClasificadorSimulado(umbral: umbral);
+  final Clasificador clasificador = await ClasificadorTflite.cargar();
   runApp(EpocTosApp(almacenamiento: almacenamiento, clasificador: clasificador));
 }
 
