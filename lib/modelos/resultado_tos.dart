@@ -1,3 +1,6 @@
+/// Mensaje fijo que acompaña a todo resultado.
+const String mensajeOrientativo = 'Resultado orientativo. No reemplaza una evaluación médica.';
+
 /// Las dos categorías que muestra la app. No son un diagnóstico.
 enum CategoriaResultado {
   posibleAnomalia('Posible anomalía respiratoria'),

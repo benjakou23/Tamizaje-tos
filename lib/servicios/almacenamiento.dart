@@ -9,16 +9,39 @@ class Almacenamiento {
 
   final Database _db;
 
+  static const int _version = 2;
+
   static Future<Almacenamiento> abrir() async {
     final ruta = p.join(await getDatabasesPath(), 'epoc_tos.db');
-    final db = await openDatabase(ruta, version: 1, onCreate: (db, _) async {
-      await db.execute('CREATE TABLE registros('
-          'id INTEGER PRIMARY KEY AUTOINCREMENT, fecha_ms INTEGER NOT NULL, '
-          'categoria TEXT NOT NULL, duracion_ms INTEGER NOT NULL)');
-      await db.execute(
-          'CREATE TABLE ajustes(clave TEXT PRIMARY KEY, valor TEXT NOT NULL)');
-    });
+    final db = await openDatabase(
+      ruta,
+      version: _version,
+      onCreate: (db, _) async {
+        await db.execute('CREATE TABLE registros('
+            'id INTEGER PRIMARY KEY AUTOINCREMENT, fecha_ms INTEGER NOT NULL, '
+            'categoria TEXT NOT NULL, duracion_ms INTEGER NOT NULL, '
+            'puntuacion REAL, preproceso_ms INTEGER, inferencia_ms INTEGER)');
+        await db.execute(
+            'CREATE TABLE ajustes(clave TEXT PRIMARY KEY, valor TEXT NOT NULL)');
+      },
+      onUpgrade: (db, anterior, nueva) async {
+        if (anterior < 2) {
+          // Idempotente: solo agrega la columna si no existe. Las filas
+          // antiguas quedan con NULL.
+          await _agregarColumnaSiFalta(db, 'registros', 'puntuacion', 'REAL');
+          await _agregarColumnaSiFalta(db, 'registros', 'preproceso_ms', 'INTEGER');
+          await _agregarColumnaSiFalta(db, 'registros', 'inferencia_ms', 'INTEGER');
+        }
+      },
+    );
     return Almacenamiento._(db);
+  }
+
+  static Future<void> _agregarColumnaSiFalta(
+      Database db, String tabla, String columna, String tipo) async {
+    final info = await db.rawQuery('PRAGMA table_info($tabla)');
+    if (info.any((f) => f['name'] == columna)) return;
+    await db.execute('ALTER TABLE $tabla ADD COLUMN $columna $tipo');
   }
 
   Future<bool> consentimientoAceptado() async {

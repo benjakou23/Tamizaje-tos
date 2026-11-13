@@ -73,8 +73,8 @@ class _GrabacionState extends State<Grabacion> {
       return;
     }
     final resultado = await widget.clasificador.clasificar(audio);
-    await widget.almacenamiento.guardarRegistro(RegistroHistorial(
-        fecha: DateTime.now(), categoria: resultado.categoria, duracion: duracion));
+    await widget.almacenamiento.guardarRegistro(RegistroHistorial.deResultado(resultado,
+        fecha: DateTime.now(), duracion: duracion));
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (_) => PantallaResultado(resultado: resultado)));
