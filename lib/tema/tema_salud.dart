@@ -1,49 +1,50 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-/// Paleta de salud: azul petróleo (confianza, calma), verde azulado (bienestar)
-/// y ámbar (atención sin alarmar). Fondo claro y tarjetas blancas.
+/// Paleta clínica: azul institucional, verde azulado y ámbar, sobre fondo gris
+/// frío y tarjetas blancas con borde fino. Sin degradados ni sombras.
 /// Los pares de color de texto/fondo cumplen contraste WCAG AA (4.5:1); lo
 /// comprueba test/tema_salud_test.dart.
 class ColoresSalud {
   const ColoresSalud._();
 
-  static const Color primario = Color(0xFF0A5F7A);
-  static const Color primarioContenedor = Color(0xFFD6EEF5);
-  static const Color sobrePrimarioContenedor = Color(0xFF052F3D);
+  static const Color primario = Color(0xFF0B4F8A);
+  static const Color primarioContenedor = Color(0xFFE3EEF8);
+  static const Color sobrePrimarioContenedor = Color(0xFF0B2F52);
 
-  static const Color secundario = Color(0xFF0F766E);
+  static const Color secundario = Color(0xFF00796B);
 
-  static const Color fondo = Color(0xFFF3F8FA);
+  static const Color fondo = Color(0xFFF4F6F9);
   static const Color tarjeta = Colors.white;
-  static const Color texto = Color(0xFF10303F);
-  static const Color textoSuave = Color(0xFF4A6572);
-  static const Color borde = Color(0xFFD3E2E8);
+  static const Color texto = Color(0xFF1B2733);
+  static const Color textoSuave = Color(0xFF52606D);
+  static const Color borde = Color(0xFFD5DDE5);
 
   /// "Posible anomalía respiratoria": ámbar, llama la atención sin alarmar.
   static const Color alerta = Color(0xFFB45309);
-  static const Color alertaContenedor = Color(0xFFFFF1DB);
+  static const Color alertaContenedor = Color(0xFFFFF4E0);
   static const Color sobreAlertaContenedor = Color(0xFF5C2A00);
 
   /// "Sin patrón de alerta": verde azulado, tranquilo, sin sugerir que no hay nada.
-  static const Color sinAlerta = Color(0xFF0F766E);
-  static const Color sinAlertaContenedor = Color(0xFFDDF3EF);
-  static const Color sobreSinAlertaContenedor = Color(0xFF06403B);
+  static const Color sinAlerta = Color(0xFF00796B);
+  static const Color sinAlertaContenedor = Color(0xFFE0F2EF);
+  static const Color sobreSinAlertaContenedor = Color(0xFF04403A);
 
   static const Color error = Color(0xFFB3261E);
 }
 
-/// Radios y espacios comunes.
+/// Radios y espacios comunes (esquinas discretas, estilo informe).
 class MedidasSalud {
   const MedidasSalud._();
 
-  static const double radioTarjeta = 20;
-  static const double radioBoton = 16;
-  static const double alturaBoton = 56;
-  static const double margen = 20;
+  static const double radioTarjeta = 10;
+  static const double radioBoton = 8;
+  static const double alturaBoton = 52;
+  static const double margen = 16;
 }
 
-/// Tema claro de la app. Tipografía: la del sistema (Roboto en Android), con
-/// pesos e interlineado ajustados para lectura cómoda de textos de salud.
+/// Tema claro de la app. Tipografía: la del sistema (Roboto en Android).
+/// Todos los estilos de texto llevan color explícito (ver test).
 ThemeData construirTema() {
   final esquema = ColorScheme.fromSeed(
     seedColor: ColoresSalud.primario,
@@ -66,44 +67,48 @@ ThemeData construirTema() {
     surface: ColoresSalud.fondo,
     onSurface: ColoresSalud.texto,
     onSurfaceVariant: ColoresSalud.textoSuave,
-    outline: const Color(0xFF7A929E),
+    outline: const Color(0xFF7A8794),
     outlineVariant: ColoresSalud.borde,
     surfaceContainerLowest: ColoresSalud.tarjeta,
   );
 
   final base = ThemeData(useMaterial3: true, colorScheme: esquema);
+  // Estilos ya coloreados; se ajustan con copyWith para no perder el color.
+  final t = base.textTheme.apply(bodyColor: ColoresSalud.texto, displayColor: ColoresSalud.texto);
 
-  final texto = base.textTheme
-      .apply(bodyColor: ColoresSalud.texto, displayColor: ColoresSalud.texto)
-      .copyWith(
-        displayMedium: const TextStyle(fontSize: 44, fontWeight: FontWeight.w700, height: 1.1),
-        headlineMedium: const TextStyle(
-            fontSize: 26, fontWeight: FontWeight.w700, height: 1.2, letterSpacing: -0.2),
-        titleLarge: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.25),
-        titleMedium: const TextStyle(
-            fontSize: 17, fontWeight: FontWeight.w600, height: 1.3, letterSpacing: 0.1),
-        titleSmall: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3),
-        bodyLarge: const TextStyle(fontSize: 16, height: 1.5),
-        bodyMedium: const TextStyle(fontSize: 14.5, height: 1.45),
-        bodySmall: const TextStyle(fontSize: 12.5, height: 1.4, color: ColoresSalud.textoSuave),
-        labelLarge: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.2),
-      );
+  final texto = t.copyWith(
+    displayMedium: t.displayMedium!.copyWith(fontSize: 44, fontWeight: FontWeight.w700, height: 1.1),
+    headlineMedium: t.headlineMedium!
+        .copyWith(fontSize: 24, fontWeight: FontWeight.w700, height: 1.2, letterSpacing: -0.1),
+    titleLarge: t.titleLarge!.copyWith(fontSize: 20, fontWeight: FontWeight.w600, height: 1.25),
+    titleMedium: t.titleMedium!
+        .copyWith(fontSize: 16, fontWeight: FontWeight.w600, height: 1.3, letterSpacing: 0.1),
+    titleSmall: t.titleSmall!.copyWith(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3),
+    bodyLarge: t.bodyLarge!.copyWith(fontSize: 16, height: 1.5),
+    bodyMedium: t.bodyMedium!.copyWith(fontSize: 14.5, height: 1.45),
+    bodySmall: t.bodySmall!
+        .copyWith(fontSize: 12.5, height: 1.4, color: ColoresSalud.textoSuave),
+    labelLarge: t.labelLarge!.copyWith(fontSize: 15, fontWeight: FontWeight.w600, letterSpacing: 0.2),
+  );
 
-  final formaBoton = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(MedidasSalud.radioBoton));
+  final formaBoton =
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(MedidasSalud.radioBoton));
   const tamanoBoton = Size.fromHeight(MedidasSalud.alturaBoton);
 
   return base.copyWith(
     scaffoldBackgroundColor: ColoresSalud.fondo,
     textTheme: texto,
+    // Barra superior azul institucional, como en una aplicación clínica.
     appBarTheme: AppBarTheme(
-      backgroundColor: ColoresSalud.fondo,
-      foregroundColor: ColoresSalud.texto,
+      backgroundColor: ColoresSalud.primario,
+      foregroundColor: Colors.white,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
-      titleTextStyle: texto.titleLarge,
+      systemOverlayStyle: SystemUiOverlayStyle.light,
+      titleTextStyle: texto.titleLarge!.copyWith(color: Colors.white),
+      iconTheme: const IconThemeData(color: Colors.white),
     ),
     cardTheme: CardThemeData(
       color: ColoresSalud.tarjeta,
@@ -127,7 +132,7 @@ ThemeData construirTema() {
         minimumSize: tamanoBoton,
         shape: formaBoton,
         foregroundColor: ColoresSalud.primario,
-        side: const BorderSide(color: ColoresSalud.borde, width: 1.5),
+        side: const BorderSide(color: ColoresSalud.primario, width: 1.2),
         backgroundColor: ColoresSalud.tarjeta,
         textStyle: texto.labelLarge,
       ),
@@ -144,7 +149,7 @@ ThemeData construirTema() {
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: ColoresSalud.texto,
-      contentTextStyle: texto.bodyMedium?.copyWith(color: Colors.white),
+      contentTextStyle: texto.bodyMedium!.copyWith(color: Colors.white),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(MedidasSalud.radioBoton)),
     ),
     progressIndicatorTheme: const ProgressIndicatorThemeData(
@@ -157,6 +162,10 @@ ThemeData construirTema() {
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(MedidasSalud.radioTarjeta)),
+    ),
+    listTileTheme: const ListTileThemeData(
+      iconColor: ColoresSalud.primario,
+      textColor: ColoresSalud.texto,
     ),
   );
 }

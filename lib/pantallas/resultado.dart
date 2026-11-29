@@ -33,31 +33,30 @@ class PantallaResultado extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(22),
-                        decoration: BoxDecoration(
-                          color: estilo.fondo,
-                          borderRadius: BorderRadius.circular(MedidasSalud.radioTarjeta + 4),
-                        ),
+                      TarjetaSeccion(
+                        titulo: 'Resultado orientativo',
+                        icono: Icons.assignment_outlined,
+                        acento: estilo.acento,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            IconoCircular(
-                                icono: estilo.icono,
-                                color: Colors.white,
-                                fondo: estilo.acento,
-                                tamano: 52),
-                            const SizedBox(height: 14),
-                            Text(resultado.categoria.etiqueta,
-                                style: tema.textTheme.headlineMedium
-                                    ?.copyWith(color: estilo.texto)),
+                            Row(
+                              children: [
+                                Icon(estilo.icono, color: estilo.acento, size: 30),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Text(resultado.categoria.etiqueta,
+                                      style: tema.textTheme.headlineMedium
+                                          ?.copyWith(color: estilo.acento)),
+                                ),
+                              ],
+                            ),
                             const SizedBox(height: 10),
-                            Text(mensaje,
-                                style: tema.textTheme.bodyLarge?.copyWith(color: estilo.texto)),
+                            Text(mensaje, style: tema.textTheme.bodyLarge),
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       TarjetaSeccion(
                         titulo: 'Detalle del modelo',
                         icono: Icons.analytics_outlined,
@@ -84,7 +83,7 @@ class PantallaResultado extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                       const BannerInformativo(texto: mensajeOrientativo),
                       const SizedBox(height: 12),
                       Text(
@@ -97,7 +96,7 @@ class PantallaResultado extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 12),
               FilledButton(
                 onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
                 child: const Text('Volver al inicio'),

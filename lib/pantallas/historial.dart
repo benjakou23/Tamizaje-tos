@@ -118,7 +118,7 @@ class _SinRegistros extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const IconoCircular(
+            const InsigniaIcono(
                 icono: Icons.history,
                 color: ColoresSalud.primario,
                 fondo: ColoresSalud.primarioContenedor,
@@ -150,7 +150,7 @@ class _TarjetaRegistro extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           child: Row(
             children: [
-              const IconoCircular(
+              const InsigniaIcono(
                   icono: Icons.history,
                   color: ColoresSalud.textoSuave,
                   fondo: ColoresSalud.fondo),
@@ -178,7 +178,7 @@ class _TarjetaRegistro extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            IconoCircular(icono: estilo.icono, color: estilo.acento, fondo: estilo.fondo),
+            InsigniaIcono(icono: estilo.icono, color: estilo.acento, fondo: estilo.fondo),
             const SizedBox(width: 14),
             Expanded(
               child: Column(

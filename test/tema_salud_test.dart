@@ -71,6 +71,59 @@ void main() {
     });
   });
 
+  group('regresión: textos visibles (el color nunca queda sin definir)', () {
+    final tema = construirTema();
+
+    test('todos los estilos de texto del tema tienen color', () {
+      final t = tema.textTheme;
+      final estilos = {
+        'displayMedium': t.displayMedium,
+        'headlineMedium': t.headlineMedium,
+        'titleLarge': t.titleLarge,
+        'titleMedium': t.titleMedium,
+        'titleSmall': t.titleSmall,
+        'bodyLarge': t.bodyLarge,
+        'bodyMedium': t.bodyMedium,
+        'bodySmall': t.bodySmall,
+        'labelLarge': t.labelLarge,
+      };
+      estilos.forEach((nombre, e) {
+        expect(e, isNotNull, reason: nombre);
+        expect(e!.color, isNotNull, reason: '$nombre no tiene color');
+        expect(e.color, isNot(Colors.white), reason: '$nombre es blanco sobre fondo claro');
+      });
+    });
+
+    test('el título de la barra superior es blanco sobre azul', () {
+      expect(tema.appBarTheme.backgroundColor, ColoresSalud.primario);
+      expect(tema.appBarTheme.titleTextStyle!.color, Colors.white);
+    });
+
+    testWidgets('texto dentro de una tarjeta se pinta con color oscuro (no blanco)', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        theme: tema,
+        home: Scaffold(
+          body: Builder(
+            builder: (context) => TarjetaSeccion(
+              titulo: 'Titulo de prueba',
+              icono: Icons.info_outline,
+              child: Text('Cuerpo de prueba', style: Theme.of(context).textTheme.bodyLarge),
+            ),
+          ),
+        ),
+      ));
+      final cuerpo = tester.widget<Text>(find.text('Cuerpo de prueba'));
+      expect(cuerpo.style!.color, ColoresSalud.texto);
+      // Un Text sin estilo propio dentro de una Card hereda un color visible.
+      await tester.pumpWidget(MaterialApp(
+        theme: tema,
+        home: const Scaffold(body: Card(child: Text('Heredado'))),
+      ));
+      final heredado = DefaultTextStyle.of(tester.element(find.text('Heredado'))).style.color;
+      expect(heredado, isNot(Colors.white));
+    });
+  });
+
   group('categorías', () {
     test('cada categoría tiene su propio estilo', () {
       final a = EstiloCategoria.de(CategoriaResultado.posibleAnomalia);
