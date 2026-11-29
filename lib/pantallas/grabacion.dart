@@ -6,6 +6,7 @@ import '../modelos/registro_historial.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
 import '../servicios/grabadora.dart';
+import '../servicios/validacion_audio.dart';
 import 'resultado.dart';
 
 class Grabacion extends StatefulWidget {
@@ -69,6 +70,15 @@ class _GrabacionState extends State<Grabacion> {
         _procesando = false;
         _nivel = 0;
         _mensaje = 'Se necesitan al menos 3 segundos de tos. Intenta grabar de nuevo.';
+      });
+      return;
+    }
+    if (esCasiSilencio(audio)) {
+      if (!mounted) return;
+      setState(() {
+        _procesando = false;
+        _nivel = 0;
+        _mensaje = mensajeCasiSilencio;
       });
       return;
     }
