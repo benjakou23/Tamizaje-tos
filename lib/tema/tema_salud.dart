@@ -1,24 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-/// Paleta clínica: azul institucional, verde azulado y ámbar, sobre fondo gris
-/// frío y tarjetas blancas con borde fino. Sin degradados ni sombras.
+/// Paleta: azul vivo, azul marino para el texto, verde azulado y ámbar, sobre
+/// fondo azul muy claro y tarjetas blancas con borde fino.
 /// Los pares de color de texto/fondo cumplen contraste WCAG AA (4.5:1); lo
 /// comprueba test/tema_salud_test.dart.
 class ColoresSalud {
   const ColoresSalud._();
 
-  static const Color primario = Color(0xFF0B4F8A);
-  static const Color primarioContenedor = Color(0xFFE3EEF8);
-  static const Color sobrePrimarioContenedor = Color(0xFF0B2F52);
+  static const Color primario = Color(0xFF0B5CCB);
+  static const Color primarioContenedor = Color(0xFFE6F0FD);
+  static const Color sobrePrimarioContenedor = Color(0xFF0A2A66);
 
   static const Color secundario = Color(0xFF00796B);
 
-  static const Color fondo = Color(0xFFF4F6F9);
+  static const Color fondo = Color(0xFFF3F7FD);
   static const Color tarjeta = Colors.white;
-  static const Color texto = Color(0xFF1B2733);
-  static const Color textoSuave = Color(0xFF52606D);
-  static const Color borde = Color(0xFFD5DDE5);
+  static const Color texto = Color(0xFF0F2A55);
+  static const Color textoSuave = Color(0xFF4B5C7A);
+  static const Color borde = Color(0xFFD3E0F2);
 
   /// "Posible anomalía respiratoria": ámbar, llama la atención sin alarmar.
   static const Color alerta = Color(0xFFB45309);
@@ -39,7 +39,10 @@ class MedidasSalud {
 
   static const double radioTarjeta = 10;
   static const double radioBoton = 8;
-  static const double alturaBoton = 52;
+
+  /// Botones principales en forma de píldora, como en el diseño de bienvenida.
+  static const double radioPildora = 28;
+  static const double alturaBoton = 56;
   static const double margen = 16;
 }
 
@@ -92,7 +95,7 @@ ThemeData construirTema() {
   );
 
   final formaBoton =
-      RoundedRectangleBorder(borderRadius: BorderRadius.circular(MedidasSalud.radioBoton));
+      RoundedRectangleBorder(borderRadius: BorderRadius.circular(MedidasSalud.radioPildora));
   const tamanoBoton = Size.fromHeight(MedidasSalud.alturaBoton);
 
   return base.copyWith(

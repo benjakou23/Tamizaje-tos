@@ -108,16 +108,7 @@ class _Cabecera extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(MedidasSalud.margen, 20, MedidasSalud.margen, 24),
           child: Row(
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(MedidasSalud.radioBoton),
-                ),
-                child: const Icon(Icons.medical_services_outlined,
-                    color: ColoresSalud.primario, size: 28),
-              ),
+              Image.asset('assets/imagenes/logo.png', width: 60, height: 60),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(

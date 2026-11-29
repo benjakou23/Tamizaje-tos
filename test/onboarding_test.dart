@@ -1,0 +1,79 @@
+import 'dart:io';
+
+import 'package:epoc_tos/pantallas/onboarding.dart';
+import 'package:epoc_tos/tema/tema_salud.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  Future<void> montar(WidgetTester tester, VoidCallback alTerminar) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(MaterialApp(theme: construirTema(), home: Onboarding(alTerminar: alTerminar)));
+    await tester.pump();
+  }
+
+  test('hay 3 páginas y los textos respetan las reglas de redacción', () {
+    expect(paginasBienvenida.length, 3);
+    for (final p in paginasBienvenida) {
+      final t = '${p.tituloInicio}${p.tituloResaltado} ${p.texto}'.toLowerCase();
+      for (final prohibida in ['epoc', 'riesgo', 'sano', 'confiable', 'diagnostica y', 'detecta enfermedad']) {
+        expect(t, isNot(contains(prohibida)), reason: p.tituloResaltado);
+      }
+    }
+    // Aclara que no diagnostica y que puede equivocarse (última página).
+    expect(paginasBienvenida.last.texto, contains('No diagnostica'));
+    expect(paginasBienvenida.last.texto, contains('equivocarse'));
+  });
+
+  test('los recursos gráficos existen', () {
+    for (final r in ['assets/imagenes/logo.png', 'assets/imagenes/onboarding_1.png']) {
+      expect(File(r).existsSync(), isTrue, reason: r);
+    }
+  });
+
+  testWidgets('primera página: marca, título y botón "Siguiente"', (tester) async {
+    await montar(tester, () {});
+    expect(find.text('Siguiente'), findsOneWidget);
+    expect(find.text('Omitir'), findsOneWidget);
+    expect(find.textContaining('Un modelo de inteligencia artificial'), findsOneWidget);
+    expect(find.textContaining('Alerta orientativa a partir del sonido de la tos'), findsOneWidget);
+  });
+
+  testWidgets('recorre las 3 páginas y "Comenzar" termina', (tester) async {
+    var terminado = 0;
+    await montar(tester, () => terminado++);
+
+    await tester.tap(find.text('Siguiente'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Se procesa sin internet'), findsOneWidget);
+    expect(find.text('Siguiente'), findsOneWidget);
+    expect(terminado, 0);
+
+    await tester.tap(find.text('Siguiente'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No diagnostica ni reemplaza'), findsOneWidget);
+    expect(find.text('Comenzar'), findsOneWidget);
+    expect(find.text('Siguiente'), findsNothing);
+    expect(terminado, 0);
+
+    await tester.tap(find.text('Comenzar'));
+    await tester.pumpAndSettle();
+    expect(terminado, 1);
+  });
+
+  testWidgets('"Omitir" termina en cualquier página', (tester) async {
+    var terminado = 0;
+    await montar(tester, () => terminado++);
+    await tester.tap(find.text('Omitir'));
+    expect(terminado, 1);
+  });
+
+  testWidgets('deslizar cambia de página', (tester) async {
+    await montar(tester, () {});
+    await tester.fling(find.byType(PageView), const Offset(-250, 0), 1500);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Se procesa sin internet'), findsOneWidget);
+  });
+}

@@ -48,6 +48,9 @@ class Almacenamiento {
   /// consentimiento; la clave anterior ('consentimiento') se conserva sin usar.
   static const String claveConsentimiento = 'consentimiento_v2';
 
+  /// Marca de que la persona ya vio la pantalla de bienvenida.
+  static const String claveOnboarding = 'onboarding_v1';
+
   Future<bool> consentimientoAceptado() async {
     final f = await _db
         .query('ajustes', where: 'clave = ?', whereArgs: [claveConsentimiento]);
