@@ -23,4 +23,11 @@ void main() {
     ];
     expect(restos, isEmpty);
   });
+
+  test('versionApp coincide con el nombre de versión de pubspec.yaml', () {
+    final m = RegExp(r'^version:\s*(\d+\.\d+\.\d+)\+(\d+)', multiLine: true)
+        .firstMatch(File('pubspec.yaml').readAsStringSync());
+    expect(m, isNotNull);
+    expect(versionApp, m!.group(1));
+  });
 }

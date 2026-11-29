@@ -5,8 +5,7 @@ import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
 import '../servicios/clasificador_tflite.dart';
 import 'acerca_de.dart';
-import 'autoprueba.dart';
-import 'benchmark.dart';
+import 'herramientas.dart';
 import 'consentimiento.dart';
 import 'textos.dart';
 import 'grabacion.dart';
@@ -59,28 +58,21 @@ class Inicio extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TextButton.icon(
-                onPressed: () => Navigator.of(context)
-                    .push(MaterialPageRoute(builder: (_) => const AcercaDe())),
+                onPressed: () {
+                  final nav = Navigator.of(context);
+                  final c = clasificador;
+                  nav.push(MaterialPageRoute(
+                      builder: (_) => AcercaDe(
+                            alAbrirHerramientas: c is ClasificadorTflite
+                                ? () => nav.push(MaterialPageRoute(
+                                    builder: (_) =>
+                                        Herramientas(clasificador: c, almacenamiento: almacenamiento)))
+                                : null,
+                          )));
+                },
                 icon: const Icon(Icons.info_outline),
                 label: const Text('Acerca de'),
               ),
-              if (clasificador case final ClasificadorTflite c) ...[
-                const SizedBox(height: 12),
-                Text('Herramientas de prueba',
-                    textAlign: TextAlign.center, style: tema.textTheme.labelLarge),
-                TextButton.icon(
-                  onPressed: () => Navigator.of(context)
-                      .push(MaterialPageRoute(builder: (_) => Autoprueba(clasificador: c))),
-                  icon: const Icon(Icons.fact_check_outlined),
-                  label: const Text('Autoprueba del modelo'),
-                ),
-                TextButton.icon(
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(
-                      builder: (_) => Benchmark(clasificador: c, almacenamiento: almacenamiento))),
-                  icon: const Icon(Icons.speed),
-                  label: const Text('Benchmark'),
-                ),
-              ],
               const Spacer(),
               Text(
                 mensajeOrientativo,
