@@ -4,6 +4,7 @@ import 'pantallas/inicio.dart';
 import 'servicios/almacenamiento.dart';
 import 'servicios/clasificador.dart';
 import 'servicios/clasificador_tflite.dart';
+import 'tema/tema_salud.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -23,10 +24,7 @@ class EpocTosApp extends StatelessWidget {
     return MaterialApp(
       title: 'Tamizaje por tos',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1F6E8C)),
-      ),
+      theme: construirTema(),
       home: Inicio(almacenamiento: almacenamiento, clasificador: clasificador),
     );
   }

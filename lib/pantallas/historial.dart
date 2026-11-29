@@ -5,6 +5,8 @@ import '../modelos/registro_historial.dart';
 import '../modelos/resultado_tos.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/exportar_csv.dart';
+import '../tema/componentes.dart';
+import '../tema/tema_salud.dart';
 
 class Historial extends StatefulWidget {
   const Historial({super.key, required this.almacenamiento});
@@ -63,41 +65,22 @@ class _HistorialState extends State<Historial> {
               children: [
                 Expanded(
                   child: lista.isEmpty
-                      ? const Center(child: Text('Aún no hay análisis guardados.'))
+                      ? const _SinRegistros()
                       : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(
+                              MedidasSalud.margen, 8, MedidasSalud.margen, 8),
                           itemCount: lista.length,
-                          separatorBuilder: (_, _) => const Divider(height: 1),
-                          itemBuilder: (_, i) {
-                            final r = lista[i];
-                            final seg = (r.duracion.inMilliseconds / 1000).toStringAsFixed(1);
-                            if (r.esAntiguo) {
-                              return ListTile(
-                                leading: const Icon(Icons.history),
-                                title: const Text('Registro antiguo (clasificador simulado)'),
-                                subtitle: Text('${_fecha(r.fecha)} · $seg s'),
-                              );
-                            }
-                            return ListTile(
-                              leading: Icon(
-                                  r.alerta ? Icons.warning_amber : Icons.check_circle_outline),
-                              title: Text(r.categoria!.etiqueta),
-                              subtitle: Text('${_fecha(r.fecha)} · $seg s\n'
-                                  'Puntuación: ${r.puntuacion!.toStringAsFixed(2)} · '
-                                  'preproceso ${r.preprocesoMs ?? '-'} ms · '
-                                  'inferencia ${r.inferenciaMs ?? '-'} ms'),
-                              isThreeLine: true,
-                            );
-                          },
+                          separatorBuilder: (_, _) => const SizedBox(height: 12),
+                          itemBuilder: (_, i) => _TarjetaRegistro(
+                              registro: lista[i], fecha: _fecha(lista[i].fecha)),
                         ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                  child: Text(mensajeOrientativo,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodyMedium),
+                const Padding(
+                  padding: EdgeInsets.fromLTRB(MedidasSalud.margen, 8, MedidasSalud.margen, 0),
+                  child: BannerInformativo(texto: mensajeOrientativo),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(MedidasSalud.margen),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -120,6 +103,128 @@ class _HistorialState extends State<Historial> {
           },
         ),
       ),
+    );
+  }
+}
+
+class _SinRegistros extends StatelessWidget {
+  const _SinRegistros();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const IconoCircular(
+                icono: Icons.history,
+                color: ColoresSalud.primario,
+                fondo: ColoresSalud.primarioContenedor,
+                tamano: 72),
+            const SizedBox(height: 16),
+            Text('Aún no hay análisis guardados.',
+                textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TarjetaRegistro extends StatelessWidget {
+  const _TarjetaRegistro({required this.registro, required this.fecha});
+
+  final RegistroHistorial registro;
+  final String fecha;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final r = registro;
+    final seg = (r.duracion.inMilliseconds / 1000).toStringAsFixed(1);
+    if (r.esAntiguo) {
+      return Card(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              const IconoCircular(
+                  icono: Icons.history,
+                  color: ColoresSalud.textoSuave,
+                  fondo: ColoresSalud.fondo),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Registro antiguo (clasificador simulado)',
+                        style: tema.textTheme.titleSmall),
+                    const SizedBox(height: 2),
+                    Text('$fecha · $seg s', style: tema.textTheme.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    final estilo = EstiloCategoria.de(r.categoria!);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            IconoCircular(icono: estilo.icono, color: estilo.acento, fondo: estilo.fondo),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(r.categoria!.etiqueta, style: tema.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text('$fecha · $seg s', style: tema.textTheme.bodySmall),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 6,
+                    children: [
+                      _Dato('Puntuación ${r.puntuacion!.toStringAsFixed(2)}'),
+                      _Dato('preproceso ${r.preprocesoMs ?? '-'} ms'),
+                      _Dato('inferencia ${r.inferenciaMs ?? '-'} ms'),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Dato extends StatelessWidget {
+  const _Dato(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: ColoresSalud.primarioContenedor,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(texto,
+          style: Theme.of(context)
+              .textTheme
+              .bodySmall
+              ?.copyWith(color: ColoresSalud.sobrePrimarioContenedor, fontWeight: FontWeight.w600)),
     );
   }
 }
