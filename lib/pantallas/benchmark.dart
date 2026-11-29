@@ -16,6 +16,29 @@ const int _repeticiones = 30;
 const int _estabilidad = 100;
 const List<String> _largos = ['largo_00.wav', 'largo_01.wav', 'largo_02.wav'];
 
+/// Texto del aviso que se muestra en compilaciones que no son release.
+const String textoAvisoNoRelease =
+    'Esta NO es una compilación release: los tiempos no son válidos.';
+
+/// Aviso en rojo, visible solo si la compilación no es release.
+/// [esRelease] existe para poder probarlo; por defecto vale [kReleaseMode].
+class AvisoNoRelease extends StatelessWidget {
+  const AvisoNoRelease({super.key, this.esRelease = kReleaseMode});
+
+  final bool esRelease;
+
+  @override
+  Widget build(BuildContext context) {
+    if (esRelease) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Text(textoAvisoNoRelease,
+          style: TextStyle(
+              color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.bold)),
+    );
+  }
+}
+
 /// Mide latencia y estabilidad del clasificador en este teléfono.
 class Benchmark extends StatefulWidget {
   const Benchmark({super.key, required this.clasificador, required this.almacenamiento});
@@ -190,12 +213,7 @@ class _BenchmarkState extends State<Benchmark> {
               'encendida, con batería mayor a 30 % y sin otras apps abiertas.',
               style: tema.textTheme.bodyMedium,
             ),
-            if (!kReleaseMode)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('Esta NO es una compilación release: los tiempos no son válidos.',
-                    style: TextStyle(color: tema.colorScheme.error, fontWeight: FontWeight.bold)),
-              ),
+            const AvisoNoRelease(),
             const SizedBox(height: 16),
             _campo('Nombre del dispositivo', _dispositivo),
             _campo('Versión de Android', _android),

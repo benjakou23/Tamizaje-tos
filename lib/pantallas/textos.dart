@@ -8,4 +8,4 @@ const String nombreApp = 'Tamizaje por tos';
 
 /// Versión visible en "Acerca de". Debe coincidir con `version:` de pubspec.yaml
 /// (lo comprueba test/textos_test.dart).
-const String versionApp = '1.0.0';
+const String versionApp = '1.0.1';
