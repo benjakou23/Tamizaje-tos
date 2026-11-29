@@ -46,3 +46,15 @@ app.*.map.json
 
 # Código de apoyo, no va en el repo
 /referencia/
+
+# Firma y secretos (nunca al repositorio)
+*.jks
+*.keystore
+key.properties
+/android/key.properties
+
+# APK/AAB generados y configuración local
+*.apk
+*.aab
+/android/local.properties
+.claude/

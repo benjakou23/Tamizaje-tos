@@ -1,15 +1,14 @@
 # Tamizaje por tos
 
-Prototipo de investigación (tesis) para Android, hecho con Flutter. Graba la tos y
-un modelo de inteligencia artificial emite una **alerta orientativa**.
+Prototipo de investigación (tesis, Universidad Señor de Sipán, Ingeniería de Sistemas)
+para Android, hecho con Flutter. Graba la tos y un modelo de inteligencia artificial
+emite una **alerta orientativa**.
 
-## Qué NO hace
-
-- No diagnostica ni indica qué enfermedad podría haber.
-- No reemplaza una evaluación médica.
-- Puede equivocarse en ambos sentidos: puede emitir una alerta sin que haya ningún
-  problema y puede no emitirla aunque lo haya.
-- Su rendimiento es limitado.
+> **Aviso: no es una herramienta diagnóstica.** No diagnostica ni indica qué
+> enfermedad podría haber, no reemplaza una evaluación médica y puede equivocarse en
+> ambos sentidos. Su rendimiento es limitado. Si tienes dificultad para respirar,
+> dolor en el pecho u otros síntomas preocupantes, consulta a un profesional de la
+> salud sin esperar el resultado.
 
 Mensaje fijo en toda la aplicación: *Resultado orientativo. No reemplaza una evaluación médica.*
 
@@ -29,14 +28,14 @@ una probabilidad de enfermedad ni una medida de certeza clínica.
 ## El modelo
 
 - CNN propia entrenada desde cero sobre espectrogramas log-Mel.
-- Formato TFLite: `assets/modelo/cnn_propia_rango_dinamico.tflite`.
+- Formato TFLite: `assets/modelo/cnn_propia_rango_dinamico.tflite` (257128 bytes).
 - Entrada `float32 [1, 128, 313, 1]`; salida `float32 [1, 1]` (sigmoide).
 - Umbral de decisión: **0.6199** (elegido en validación). Una salida mayor o igual al
   umbral genera la alerta. Se lee de `assets/config/clasificador.json`.
 - Distingue, en los datos de entrenamiento, entre personas sin síntomas y personas
   sintomáticas o con COVID-19 autorreportado; no identifica ninguna enfermedad concreta.
 
-### Preprocesamiento (en Dart, `lib/servicios/preprocesamiento.dart`)
+### Preprocesamiento (Dart, `lib/servicios/preprocesamiento.dart`)
 
 1. Audio de 16 kHz, mono, en [-1, 1].
 2. Normalización por pico sobre la grabación completa.
@@ -49,32 +48,82 @@ una probabilidad de enfermedad ni una medida de certeza clínica.
 7. Logaritmo natural de (mel + 1e-6).
 8. Estandarización por audio (media y desviación estándar poblacional).
 
-El audio se procesa en el teléfono, sin internet; no se guarda ni se envía. En el
-teléfono solo se guardan el resultado, la fecha, la duración y los tiempos de
-procesamiento.
+Antes de analizar, la grabación debe durar entre 3 y 8 s y no ser casi silenciosa
+(RMS ≥ 0.005, constante `rmsMinimo` en `lib/servicios/validacion_audio.dart`).
 
-## Compilar
+## Privacidad
 
-Requiere Flutter (Dart 3.10) y el SDK de Android (minSdk 26).
+El audio se procesa en el teléfono, sin internet; no se guarda ni se envía. No se pide
+nombre ni DNI. En el teléfono solo se guardan el resultado, la fecha, la duración y los
+tiempos de procesamiento, y el historial se puede borrar en cualquier momento.
+Orientada a la Ley 29733 (Protección de Datos Personales). Participación voluntaria,
+solo para mayores de 18 años.
+
+## Requisitos
+
+Versiones con las que se desarrolló y probó (`flutter --version`):
+
+- Flutter 3.38.5 (canal stable, revisión `f6ff1529fd`)
+- Dart 3.10.4 (el proyecto pide `sdk: ^3.10.4`)
+- Android SDK con `minSdk 26` (Android 8.0 o superior)
+- Java 21 (el JDK que trae Android Studio) y Gradle 8.14
+
+Dependencias directas (`pubspec.yaml`): `record`, `sqflite`, `path`, `tflite_flutter`.
+
+## Pruebas
 
 ```
 flutter pub get
-flutter build apk --debug
+flutter analyze
 flutter test
 ```
 
-Las mediciones de latencia solo son válidas con `flutter run --release` en un
-teléfono real.
+Las pruebas leen los archivos con `File`, así que se ejecutan desde la raíz del proyecto.
+Comparan el preprocesamiento en Dart con el log-Mel calculado en Python
+(`test/fixtures/golden_v2/`).
 
-## Créditos de datos
+## Compilar el APK
 
-- **COUGHVID** (licencia CC BY 4.0): datos de entrenamiento y audios de prueba.
+```
+flutter build apk --release
+```
+
+Queda en `build/app/outputs/flutter-apk/app-release.apk`. Ojo: el release está firmado
+con la clave de depuración (`android/app/build.gradle.kts`), válido para un piloto pero
+no para publicar en una tienda. Para comprobar la integridad (PowerShell):
+
+```
+Get-FileHash -Algorithm SHA256 build\app\outputs\flutter-apk\app-release.apk
+Get-FileHash -Algorithm SHA256 assets\modelo\cnn_propia_rango_dinamico.tflite
+```
+
+## Autoprueba y benchmark
+
+Son herramientas del piloto técnico y no aparecen en el inicio. Para abrirlas: ve a
+**Acerca de** y toca **7 veces seguidas** sobre el texto de la versión (con menos de 2 s
+entre toques). Se abre "Herramientas de prueba".
+
+- **Autoprueba del modelo**: ejecuta 9 audios de prueba en el teléfono y compara la
+  puntuación con la calculada en Python (tolerancia ±0.01). Los 3 audios largos van por
+  el camino completo; los 6 golden entran por la ventana ya cuantizada.
+- **Benchmark**: mide latencia (preproceso, tensor, inferencia, total) y estabilidad
+  (100 análisis seguidos y memoria) y copia un CSV al portapapeles.
+
+Las latencias solo valen con `flutter run --release -d <id>` en un teléfono real, con la
+pantalla encendida, batería sobre 30 % y sin otras apps abiertas.
+
+## Atribuciones de datos
+
+- **COUGHVID** (licencia CC BY 4.0): conjunto de datos con el que se entrenó el modelo;
+  de él provienen los audios de prueba incluidos en `assets/modelo/golden/` y
+  `assets/modelo/autoprueba/` (y sus copias en `test/fixtures/golden_v2/`).
   Artículo: https://www.nature.com/articles/s41597-021-00937-4 · DOI: 10.5281/zenodo.7024894
-- **Coswara** (licencia CC BY-NC-ND 4.0): se evaluó con sus datos para medir el
-  comportamiento del modelo con datos externos; el rendimiento fue limitado.
-  https://github.com/iiscleap/Coswara-Data. La aplicación no incluye audios de Coswara.
+- **Coswara** (licencia CC BY-NC-ND 4.0): se evaluó el modelo con sus datos para medir su
+  comportamiento con datos externos; el rendimiento fue limitado.
+  https://github.com/iiscleap/Coswara-Data. **Este repositorio no incluye ningún audio
+  de Coswara.**
 
-## Datos personales
+## Licencia
 
-Orientada a la Ley 29733, Ley de Protección de Datos Personales. No se pide nombre ni
-DNI. Participación voluntaria, solo para mayores de 18 años.
+Código bajo licencia MIT (ver `LICENSE`). Los audios derivados de COUGHVID conservan su
+licencia CC BY 4.0.
