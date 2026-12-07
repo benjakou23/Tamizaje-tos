@@ -63,7 +63,7 @@ class _CuestionarioState extends State<Cuestionario> {
         children: [
           for (final v in valores)
             ChoiceChip(
-              label: Text(context.t('$grupo.${v.name}')),
+              label: _EtiquetaFicha(context.t('$grupo.${v.name}')),
               selected: actual == v,
               onSelected: (marcado) => setState(() => alCambiar(marcado ? v : null)),
             ),
@@ -131,7 +131,7 @@ class _CuestionarioState extends State<Cuestionario> {
                       children: [
                         for (final s in Sintoma.values)
                           FilterChip(
-                            label: Text(context.t('q.sint.${s.name}')),
+                            label: _EtiquetaFicha(context.t('q.sint.${s.name}')),
                             selected: _sintomas.contains(s),
                             onSelected: (marcado) => setState(
                                 () => marcado ? _sintomas.add(s) : _sintomas.remove(s)),
@@ -171,4 +171,17 @@ class _CuestionarioState extends State<Cuestionario> {
       ),
     );
   }
+}
+
+/// Texto de una ficha de respuesta. Las fichas de Flutter no dejan saltar de línea
+/// por defecto y cortan el texto largo (p. ej. "Falta de aire o dificultad para
+/// respirar" al marcarse, que agrega una marca de verificación); aquí se permiten
+/// dos líneas.
+class _EtiquetaFicha extends StatelessWidget {
+  const _EtiquetaFicha(this.texto);
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) => Text(texto, softWrap: true, maxLines: 2);
 }

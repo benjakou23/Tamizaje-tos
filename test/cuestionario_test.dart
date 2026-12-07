@@ -220,6 +220,42 @@ void main() {
       expect(r, isNull);
     });
 
+    testWidgets('las etiquetas de las fichas pueden saltar de línea (no se cortan)', (tester) async {
+      _pantallaGrande(tester);
+      await tester.pumpWidget(_app(const Cuestionario()));
+      final etiquetas = <Text>[
+        ...tester.widgetList<Text>(find.descendant(
+            of: find.byType(ChoiceChip), matching: find.byType(Text))),
+        ...tester.widgetList<Text>(find.descendant(
+            of: find.byType(FilterChip), matching: find.byType(Text))),
+      ];
+      // Las fichas de abajo no están construidas hasta desplazarse; con las visibles basta.
+      expect(etiquetas, isNotEmpty);
+      for (final etiqueta in etiquetas) {
+        expect(etiqueta.softWrap, isTrue, reason: '${etiqueta.data} debe poder saltar de línea');
+        expect(etiqueta.maxLines, 2, reason: etiqueta.data);
+      }
+    });
+
+    testWidgets('el síntoma más largo, marcado, no desborda a 320 dp con letra grande', (tester) async {
+      tester.view.physicalSize = const Size(320 * 3, 780 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(Ambito(
+        controlador: ControladorIdioma(Idioma.es),
+        voz: VozNula(),
+        lanzador: LanzadorNulo(),
+        child: MaterialApp(
+          theme: construirTema(),
+          builder: (c, h) => MediaQuery(
+              data: MediaQuery.of(c).copyWith(textScaler: const TextScaler.linear(1.3)), child: h!),
+          home: const Cuestionario(),
+        ),
+      ));
+      await _tocar(tester, 'Falta de aire o dificultad para respirar');
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('dice que es opcional y que no se guarda ni cambia el resultado', (tester) async {
       _pantallaGrande(tester);
       await tester.pumpWidget(_app(const Cuestionario()));
