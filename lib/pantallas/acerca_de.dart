@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-import '../modelos/resultado_tos.dart';
+import '../idioma/ambito.dart';
+import '../idioma/idioma.dart';
 import '../servicios/acceso_herramientas.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
@@ -24,66 +25,50 @@ class _AcercaDeState extends State<AcercaDe> {
     if (_toques.registrar(DateTime.now())) widget.alAbrirHerramientas?.call();
   }
 
-  static const List<(String, IconData, String)> _secciones = [
-    (
-      'Propósito y límites',
-      Icons.flag_outlined,
-      '$nombreApp es un prototipo de investigación de tamizaje orientativo. No es un '
-          'diagnóstico, no indica qué enfermedad podría haber y no reemplaza una '
-          'evaluación médica.',
-    ),
-    (
-      'El modelo',
-      Icons.memory,
-      'Es una red neuronal convolucional (CNN) propia, entrenada con el conjunto de '
-          'datos COUGHVID (licencia CC BY 4.0).\n'
-          '• Artículo: https://www.nature.com/articles/s41597-021-00937-4\n'
-          '• DOI: 10.5281/zenodo.7024894',
-    ),
-    (
-      'Validación externa',
-      Icons.fact_check_outlined,
-      'Se evaluó con datos de Coswara (licencia CC BY-NC-ND 4.0) para medir su '
-          'comportamiento con datos externos; el rendimiento fue limitado.\n'
-          'https://github.com/iiscleap/Coswara-Data\n'
-          'La aplicación no incluye ningún audio de Coswara.',
-    ),
-    (
-      'Audios de prueba',
-      Icons.audiotrack_outlined,
-      'Los audios de prueba incluidos en la aplicación provienen de COUGHVID '
-          '(licencia CC BY 4.0).',
-    ),
+  /// Prefijo de claves e icono: `clave.t` es el título y `clave.b` el cuerpo.
+  static const List<(String, IconData)> _secciones = [
+    ('acerca.s1', Icons.flag_outlined),
+    ('acerca.s2', Icons.memory),
+    ('acerca.s3', Icons.fact_check_outlined),
+    ('acerca.s4', Icons.audiotrack_outlined),
   ];
 
   @override
   Widget build(BuildContext context) {
+    final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Acerca de')),
+      appBar: AppBar(
+        title: Text(context.t('acerca.titulo')),
+        actions: const [BotonIdioma(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(MedidasSalud.margen),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (titulo, icono, texto) in _secciones) ...[
+              for (final (clave, icono) in _secciones) ...[
                 TarjetaSeccion(
-                  titulo: titulo,
+                  titulo: context.t('$clave.t'),
                   icono: icono,
-                  child: SelectableText(texto, style: Theme.of(context).textTheme.bodyLarge),
+                  child: SelectableText(context.t('$clave.b'), style: tema.textTheme.bodyLarge),
                 ),
                 const SizedBox(height: 12),
               ],
-              const BannerInformativo(texto: mensajeOrientativo),
+              BannerInformativo(texto: context.t('aviso')),
+              if (!traduccionQuechuaRevisada) ...[
+                const SizedBox(height: 12),
+                BannerInformativo(
+                    texto: context.t('acerca.traduccion'), icono: Icons.translate),
+              ],
               const SizedBox(height: 24),
               GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: _tocarVersion,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text('Versión $versionApp',
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.bodySmall),
+                  child: Text(context.t('acerca.version', {'v': versionApp}),
+                      textAlign: TextAlign.center, style: tema.textTheme.bodySmall),
                 ),
               ),
             ],

@@ -1,37 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../idioma/ambito.dart';
+import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
 
-/// Una página de bienvenida: título en dos tonos (el segundo, resaltado) y texto.
-class PaginaBienvenida {
-  const PaginaBienvenida(this.tituloInicio, this.tituloResaltado, this.texto);
-
-  final String tituloInicio;
-  final String tituloResaltado;
-  final String texto;
-}
-
-/// Textos de la bienvenida. Respetan las reglas de redacción: alerta
-/// orientativa, sin diagnóstico y sin prometer fiabilidad.
-const List<PaginaBienvenida> paginasBienvenida = [
-  PaginaBienvenida(
-    'Analiza tu tos de forma ',
-    'rápida y privada',
-    'Un modelo de inteligencia artificial analiza patrones acústicos de tu tos y '
-        'emite una alerta orientativa.',
-  ),
-  PaginaBienvenida(
-    'Tu audio se queda ',
-    'en tu teléfono',
-    'Se procesa sin internet y no se guarda ni se envía. No pedimos nombre ni DNI.',
-  ),
-  PaginaBienvenida(
-    'Un resultado ',
-    'orientativo',
-    'No diagnostica ni reemplaza una evaluación médica, y puede equivocarse. '
-        'Si tienes síntomas, consulta a un profesional de la salud.',
-  ),
-];
+/// Cantidad de páginas de bienvenida. Los textos de la página `n` están en las
+/// claves `onb.n.a` (inicio del título), `onb.n.b` (parte resaltada) y `onb.n.c`.
+const int paginasBienvenida = 3;
 
 /// Pantalla de bienvenida de tres páginas. [alTerminar] se llama al tocar
 /// "Comenzar" en la última página o "Omitir" en cualquiera.
@@ -48,7 +23,7 @@ class _OnboardingState extends State<Onboarding> {
   final PageController _controlador = PageController();
   int _pagina = 0;
 
-  bool get _esUltima => _pagina == paginasBienvenida.length - 1;
+  bool get _esUltima => _pagina == paginasBienvenida - 1;
 
   void _siguiente() {
     if (_esUltima) {
@@ -76,22 +51,25 @@ class _OnboardingState extends State<Onboarding> {
           SafeArea(
             child: Column(
               children: [
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: TextButton(onPressed: widget.alTerminar, child: const Text('Omitir')),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Padding(padding: EdgeInsets.only(left: 8), child: BotonIdioma()),
+                    TextButton(onPressed: widget.alTerminar, child: Text(context.t('onb.omitir'))),
+                  ],
                 ),
                 Expanded(
                   child: PageView.builder(
                     controller: _controlador,
-                    itemCount: paginasBienvenida.length,
+                    itemCount: paginasBienvenida,
                     onPageChanged: (i) => setState(() => _pagina = i),
-                    itemBuilder: (_, i) => _Pagina(indice: i, pagina: paginasBienvenida[i]),
+                    itemBuilder: (_, i) => _Pagina(indice: i),
                   ),
                 ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    for (var i = 0; i < paginasBienvenida.length; i++)
+                    for (var i = 0; i < paginasBienvenida; i++)
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 200),
                         margin: const EdgeInsets.symmetric(horizontal: 5),
@@ -113,7 +91,7 @@ class _OnboardingState extends State<Onboarding> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(_esUltima ? 'Comenzar' : 'Siguiente',
+                        Text(context.t(_esUltima ? 'onb.comenzar' : 'onb.siguiente'),
                             style: tema.textTheme.titleMedium?.copyWith(color: Colors.white)),
                         const SizedBox(width: 10),
                         const Icon(Icons.arrow_forward),
@@ -162,10 +140,10 @@ class _FondoOndas extends StatelessWidget {
 }
 
 class _Pagina extends StatelessWidget {
-  const _Pagina({required this.indice, required this.pagina});
+  const _Pagina({required this.indice});
 
+  /// Posición de la página, desde 0.
   final int indice;
-  final PaginaBienvenida pagina;
 
   @override
   Widget build(BuildContext context) {
@@ -187,16 +165,16 @@ class _Pagina extends StatelessWidget {
                 const SizedBox(height: 20),
                 Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: pagina.tituloInicio),
+                    TextSpan(text: context.t('onb.${indice + 1}.a')),
                     TextSpan(
-                        text: pagina.tituloResaltado,
+                        text: context.t('onb.${indice + 1}.b'),
                         style: const TextStyle(color: ColoresSalud.primario)),
                   ]),
                   textAlign: TextAlign.center,
                   style: titulo,
                 ),
                 const SizedBox(height: 12),
-                Text(pagina.texto,
+                Text(context.t('onb.${indice + 1}.c'),
                     textAlign: TextAlign.center,
                     style: tema.textTheme.bodyLarge?.copyWith(color: ColoresSalud.textoSuave)),
               ],
@@ -224,10 +202,11 @@ class _Marca extends StatelessWidget {
             TextSpan(text: 'Tamizaje '),
             TextSpan(text: 'por tos', style: TextStyle(color: ColoresSalud.primario)),
           ]),
+          textAlign: TextAlign.center,
           style: tema.textTheme.headlineMedium?.copyWith(
               fontSize: 30, fontWeight: FontWeight.w800, color: ColoresSalud.sobrePrimarioContenedor),
         ),
-        Text('Alerta orientativa a partir del sonido de la tos',
+        Text(context.t('onb.marca'),
             textAlign: TextAlign.center,
             style: tema.textTheme.bodyMedium?.copyWith(color: ColoresSalud.textoSuave)),
       ],

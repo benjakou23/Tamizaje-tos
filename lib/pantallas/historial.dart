@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
+import '../idioma/ambito.dart';
 import '../modelos/registro_historial.dart';
-import '../modelos/resultado_tos.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/exportar_csv.dart';
 import '../tema/componentes.dart';
@@ -29,11 +29,11 @@ class _HistorialState extends State<Historial> {
     final confirmar = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
-        title: const Text('Borrar historial'),
-        content: const Text('Se borrarán todos los resultados guardados en este teléfono.'),
+        title: Text(context.t('hist.dlg.titulo')),
+        content: Text(context.t('hist.dlg.texto')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Borrar todo')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(context.t('hist.dlg.cancelar'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(context.t('hist.dlg.confirmar'))),
         ],
       ),
     );
@@ -47,14 +47,16 @@ class _HistorialState extends State<Historial> {
     await Clipboard.setData(ClipboardData(text: generarCsv(lista)));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('CSV copiado al portapapeles ($nuevos registros; '
-            'los antiguos no se incluyen).')));
+        content: Text(context.t('hist.csv', {'n': '$nuevos'}))));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Historial')),
+      appBar: AppBar(
+        title: Text(context.t('hist.titulo')),
+        actions: const [BotonIdioma(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: FutureBuilder<List<RegistroHistorial>>(
           future: _registros,
@@ -75,9 +77,9 @@ class _HistorialState extends State<Historial> {
                               registro: lista[i], fecha: _fecha(lista[i].fecha)),
                         ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.fromLTRB(MedidasSalud.margen, 8, MedidasSalud.margen, 0),
-                  child: BannerInformativo(texto: mensajeOrientativo),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(MedidasSalud.margen, 8, MedidasSalud.margen, 0),
+                  child: BannerInformativo(texto: context.t('aviso')),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(MedidasSalud.margen),
@@ -87,13 +89,13 @@ class _HistorialState extends State<Historial> {
                       OutlinedButton.icon(
                         onPressed: lista.any((r) => !r.esAntiguo) ? () => _exportar(lista) : null,
                         icon: const Icon(Icons.copy),
-                        label: const Text('Exportar CSV (copiar)'),
+                        label: Text(context.t('hist.exportar')),
                       ),
                       const SizedBox(height: 8),
                       OutlinedButton.icon(
                         onPressed: lista.isEmpty ? null : _borrar,
                         icon: const Icon(Icons.delete_outline),
-                        label: const Text('Borrar todo el historial'),
+                        label: Text(context.t('hist.borrar')),
                       ),
                     ],
                   ),
@@ -124,7 +126,7 @@ class _SinRegistros extends StatelessWidget {
                 fondo: ColoresSalud.primarioContenedor,
                 tamano: 72),
             const SizedBox(height: 16),
-            Text('Aún no hay análisis guardados.',
+            Text(context.t('hist.vacio'),
                 textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
           ],
         ),
@@ -159,7 +161,7 @@ class _TarjetaRegistro extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Registro antiguo (clasificador simulado)',
+                    Text(context.t('hist.antiguo'),
                         style: tema.textTheme.titleSmall),
                     const SizedBox(height: 2),
                     Text('$fecha · $seg s', style: tema.textTheme.bodySmall),
@@ -184,7 +186,7 @@ class _TarjetaRegistro extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(r.categoria!.etiqueta, style: tema.textTheme.titleSmall),
+                  Text(context.textos.categoria(r.categoria!), style: tema.textTheme.titleSmall),
                   const SizedBox(height: 2),
                   Text('$fecha · $seg s', style: tema.textTheme.bodySmall),
                   const SizedBox(height: 8),
@@ -192,9 +194,9 @@ class _TarjetaRegistro extends StatelessWidget {
                     spacing: 8,
                     runSpacing: 6,
                     children: [
-                      _Dato('Puntuación ${r.puntuacion!.toStringAsFixed(2)}'),
-                      _Dato('preproceso ${r.preprocesoMs ?? '-'} ms'),
-                      _Dato('inferencia ${r.inferenciaMs ?? '-'} ms'),
+                      _Dato(context.t('hist.chip.punt', {'p': r.puntuacion!.toStringAsFixed(2)})),
+                      _Dato(context.t('hist.chip.pre', {'a': '${r.preprocesoMs ?? '-'}'})),
+                      _Dato(context.t('hist.chip.inf', {'b': '${r.inferenciaMs ?? '-'}'})),
                     ],
                   ),
                 ],

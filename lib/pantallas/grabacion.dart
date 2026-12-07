@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../idioma/ambito.dart';
 import '../modelos/registro_historial.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
 import '../servicios/grabadora.dart';
 import '../servicios/validacion_audio.dart';
+import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
 import 'resultado.dart';
 
@@ -40,7 +42,7 @@ class _GrabacionState extends State<Grabacion> {
 
   Future<void> _iniciar() async {
     if (!await _grabadora.pedirPermiso()) {
-      setState(() => _mensaje = 'Se necesita permiso de micrófono para grabar la tos.');
+      setState(() => _mensaje = 'grab.permiso');
       return;
     }
     await _grabadora.iniciar();
@@ -70,7 +72,7 @@ class _GrabacionState extends State<Grabacion> {
       setState(() {
         _procesando = false;
         _nivel = 0;
-        _mensaje = 'Se necesitan al menos 3 segundos de tos. Intenta grabar de nuevo.';
+        _mensaje = 'grab.corta';
       });
       return;
     }
@@ -79,7 +81,7 @@ class _GrabacionState extends State<Grabacion> {
       setState(() {
         _procesando = false;
         _nivel = 0;
-        _mensaje = mensajeCasiSilencio;
+        _mensaje = 'grab.silencio';
       });
       return;
     }
@@ -104,7 +106,10 @@ class _GrabacionState extends State<Grabacion> {
     final tema = Theme.of(context);
     final progreso = (_segundos / Grabadora.maxSegundos).clamp(0.0, 1.0);
     return Scaffold(
-      appBar: AppBar(title: const Text('Grabación')),
+      appBar: AppBar(
+        title: Text(context.t('grab.titulo')),
+        actions: const [BotonIdioma(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(MedidasSalud.margen),
@@ -150,15 +155,20 @@ class _GrabacionState extends State<Grabacion> {
                 child: LinearProgressIndicator(value: _grabando ? _nivel : 0, minHeight: 10),
               ),
               const SizedBox(height: 6),
-              Text('Nivel de entrada', textAlign: TextAlign.center, style: tema.textTheme.bodySmall),
+              Text(context.t('grab.nivel'), textAlign: TextAlign.center, style: tema.textTheme.bodySmall),
               const SizedBox(height: 20),
               Text(
-                _grabando
-                    ? 'Tose cerca del micrófono. Detén cuando termines (mínimo 3 s).'
-                    : 'Acerca el teléfono y presiona el botón para empezar.',
+                context.t(_grabando ? 'grab.guia.grabando' : 'grab.guia.reposo'),
                 textAlign: TextAlign.center,
                 style: tema.textTheme.bodyLarge,
               ),
+              if (!_grabando && !_procesando) ...[
+                const SizedBox(height: 16),
+                BotonVoz(
+                  etiquetaClave: 'voz.escuchar.grab',
+                  construirTexto: (c) => c.t('voz.guia.grab'),
+                ),
+              ],
               if (_mensaje != null) ...[
                 const SizedBox(height: 16),
                 Container(
@@ -174,7 +184,7 @@ class _GrabacionState extends State<Grabacion> {
                           size: 20, color: ColoresSalud.sobreAlertaContenedor),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Text(_mensaje!,
+                        child: Text(context.t(_mensaje!),
                             style: tema.textTheme.bodyMedium
                                 ?.copyWith(color: ColoresSalud.sobreAlertaContenedor)),
                       ),
@@ -189,13 +199,13 @@ class _GrabacionState extends State<Grabacion> {
                 FilledButton.icon(
                   onPressed: _detener,
                   icon: const Icon(Icons.stop),
-                  label: const Text('Detener'),
+                  label: Text(context.t('grab.detener')),
                 )
               else
                 FilledButton.icon(
                   onPressed: _iniciar,
                   icon: const Icon(Icons.mic),
-                  label: const Text('Grabar'),
+                  label: Text(context.t('grab.grabar')),
                 ),
             ],
           ),

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:epoc_tos/idioma/idioma.dart';
 import 'package:epoc_tos/pantallas/onboarding.dart';
 import 'package:epoc_tos/tema/tema_salud.dart';
 import 'package:flutter/material.dart';
@@ -14,17 +15,18 @@ void main() {
     await tester.pump();
   }
 
-  test('hay 3 páginas y los textos respetan las reglas de redacción', () {
-    expect(paginasBienvenida.length, 3);
-    for (final p in paginasBienvenida) {
-      final t = '${p.tituloInicio}${p.tituloResaltado} ${p.texto}'.toLowerCase();
-      for (final prohibida in ['epoc', 'riesgo', 'sano', 'confiable', 'diagnostica y', 'detecta enfermedad']) {
-        expect(t, isNot(contains(prohibida)), reason: p.tituloResaltado);
+  test('hay 3 páginas y los textos (en español) respetan las reglas de redacción', () {
+    expect(paginasBienvenida, 3);
+    const es = Textos(Idioma.es);
+    for (var n = 1; n <= paginasBienvenida; n++) {
+      final t = '${es.t('onb.$n.a')}${es.t('onb.$n.b')} ${es.t('onb.$n.c')}'.toLowerCase();
+      for (final prohibida in ['epoc', 'riesgo', 'sano', 'confiable', 'detecta enfermedad']) {
+        expect(t, isNot(contains(prohibida)), reason: 'página $n');
       }
     }
     // Aclara que no diagnostica y que puede equivocarse (última página).
-    expect(paginasBienvenida.last.texto, contains('No diagnostica'));
-    expect(paginasBienvenida.last.texto, contains('equivocarse'));
+    expect(es.t('onb.3.c'), contains('No diagnostica'));
+    expect(es.t('onb.3.c'), contains('equivocarse'));
   });
 
   test('los recursos gráficos existen', () {

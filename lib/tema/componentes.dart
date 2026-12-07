@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../idioma/ambito.dart';
+import '../idioma/idioma.dart';
 import '../modelos/resultado_tos.dart';
+import '../servicios/voz.dart';
 import 'tema_salud.dart';
 
 /// Icono sobre un cuadrado de esquinas suaves, para listas y encabezados.
@@ -207,15 +210,118 @@ class MedidorPuntuacion extends StatelessWidget {
           }),
           const SizedBox(height: 2),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text('0', style: tema.textTheme.bodySmall),
-              Text('Marca negra: umbral ${umbral.toStringAsFixed(2)}', style: tema.textTheme.bodySmall),
+              Expanded(
+                child: Text(context.t('res.marca', {'u': umbral.toStringAsFixed(2)}),
+                    textAlign: TextAlign.center, style: tema.textTheme.bodySmall),
+              ),
               Text('1', style: tema.textTheme.bodySmall),
             ],
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Botón que lee un texto en voz alta y lo detiene al volver a tocarlo.
+/// [construirTexto] se evalúa al tocar, así usa el idioma vigente.
+class BotonVoz extends StatefulWidget {
+  const BotonVoz({super.key, required this.etiquetaClave, required this.construirTexto});
+
+  /// Clave del texto del botón cuando está en reposo (p. ej. 'voz.escuchar.res').
+  final String etiquetaClave;
+  final String Function(BuildContext context) construirTexto;
+
+  @override
+  State<BotonVoz> createState() => _BotonVozState();
+}
+
+class _BotonVozState extends State<BotonVoz> {
+  Voz? _voz;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _voz = context.voz;
+  }
+
+  @override
+  void dispose() {
+    _voz?.detener();
+    super.dispose();
+  }
+
+  Future<void> _alTocar() async {
+    final voz = _voz!;
+    if (voz.hablando.value) {
+      await voz.detener();
+      return;
+    }
+    final idioma = context.idioma;
+    final texto = widget.construirTexto(context);
+    final resultado = await voz.hablar(texto, idioma);
+    if (!mounted) return;
+    final mensaje = switch (resultado) {
+      ResultadoVoz.ok => null,
+      ResultadoVoz.aproximada => context.t('voz.aprox'),
+      ResultadoVoz.noDisponible => context.t('voz.nodisp'),
+    };
+    if (mensaje != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final voz = _voz ?? context.voz;
+    return ValueListenableBuilder<bool>(
+      valueListenable: voz.hablando,
+      builder: (context, hablando, _) => OutlinedButton.icon(
+        onPressed: _alTocar,
+        icon: Icon(hablando ? Icons.stop_circle_outlined : Icons.volume_up_outlined),
+        label: Text(hablando ? context.t('voz.detener') : context.t(widget.etiquetaClave)),
+      ),
+    );
+  }
+}
+
+/// Abre la lista de idiomas y cambia el idioma de la app al elegir uno.
+Future<void> mostrarSelectorIdioma(BuildContext context) {
+  final controlador = Ambito.maybeOf(context)?.notifier;
+  final actual = context.idioma;
+  return showDialog<void>(
+    context: context,
+    builder: (dialogo) => SimpleDialog(
+      title: Text(context.t('idioma.titulo')),
+      children: [
+        for (final i in Idioma.values)
+          ListTile(
+            title: Text(i.nombre),
+            trailing: i == actual
+                ? const Icon(Icons.check, color: ColoresSalud.primario)
+                : null,
+            onTap: () {
+              controlador?.cambiar(i);
+              Navigator.pop(dialogo);
+            },
+          ),
+      ],
+    ),
+  );
+}
+
+/// Botón pequeño con el idioma actual (ES, QU) que abre el selector.
+class BotonIdioma extends StatelessWidget {
+  const BotonIdioma({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return TextButton.icon(
+      onPressed: () => mostrarSelectorIdioma(context),
+      icon: const Icon(Icons.translate, size: 20),
+      label: Text(context.idioma.codigo.toUpperCase()),
     );
   }
 }

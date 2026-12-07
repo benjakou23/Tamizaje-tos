@@ -51,6 +51,9 @@ class Almacenamiento {
   /// Marca de que la persona ya vio la pantalla de bienvenida.
   static const String claveOnboarding = 'onboarding_v1';
 
+  /// Idioma elegido por la persona ('es' o 'qu').
+  static const String claveIdioma = 'idioma_v1';
+
   Future<bool> consentimientoAceptado() async {
     final f = await _db
         .query('ajustes', where: 'clave = ?', whereArgs: [claveConsentimiento]);

@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
-import '../modelos/resultado_tos.dart';
+import '../idioma/ambito.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
 import '../servicios/clasificador_tflite.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
 import 'acerca_de.dart';
+import 'centro_salud.dart';
 import 'consentimiento.dart';
 import 'grabacion.dart';
 import 'herramientas.dart';
@@ -58,7 +59,7 @@ class Inicio extends StatelessWidget {
                   FilledButton.icon(
                     onPressed: () => _analizar(context),
                     icon: const Icon(Icons.mic),
-                    label: const Text('Analizar tos'),
+                    label: Text(context.t('inicio.analizar')),
                   ),
                   const SizedBox(height: 16),
                   Card(
@@ -67,21 +68,35 @@ class Inicio extends StatelessWidget {
                       children: [
                         _Fila(
                           icono: Icons.assignment_outlined,
-                          texto: 'Historial',
+                          texto: context.t('inicio.historial'),
                           alTocar: () => Navigator.of(context).push(MaterialPageRoute(
                               builder: (_) => Historial(almacenamiento: almacenamiento))),
                         ),
                         const Divider(),
                         _Fila(
+                          icono: Icons.local_hospital_outlined,
+                          texto: context.t('inicio.centro'),
+                          alTocar: () => Navigator.of(context)
+                              .push(MaterialPageRoute(builder: (_) => const CentroSalud())),
+                        ),
+                        const Divider(),
+                        _Fila(
+                          icono: Icons.translate,
+                          texto: context.t('inicio.idioma'),
+                          detalle: context.idioma.nombre,
+                          alTocar: () => mostrarSelectorIdioma(context),
+                        ),
+                        const Divider(),
+                        _Fila(
                           icono: Icons.info_outline,
-                          texto: 'Acerca de',
+                          texto: context.t('inicio.acerca'),
                           alTocar: () => _abrirAcercaDe(context),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 16),
-                  const BannerInformativo(texto: mensajeOrientativo),
+                  BannerInformativo(texto: context.t('aviso')),
                 ],
               ),
             ),
@@ -118,8 +133,7 @@ class _Cabecera extends StatelessWidget {
                         style: tema.textTheme.headlineMedium?.copyWith(color: Colors.white)),
                     const SizedBox(height: 4),
                     Text(
-                      'Alerta orientativa a partir del sonido de la tos. '
-                      'Prototipo de investigación.',
+                      context.t('app.subtitulo'),
                       style: tema.textTheme.bodyMedium?.copyWith(color: Colors.white),
                     ),
                   ],
@@ -134,10 +148,11 @@ class _Cabecera extends StatelessWidget {
 }
 
 class _Fila extends StatelessWidget {
-  const _Fila({required this.icono, required this.texto, required this.alTocar});
+  const _Fila({required this.icono, required this.texto, required this.alTocar, this.detalle});
 
   final IconData icono;
   final String texto;
+  final String? detalle;
   final VoidCallback alTocar;
 
   @override
@@ -151,6 +166,7 @@ class _Fila extends StatelessWidget {
           fondo: ColoresSalud.primarioContenedor,
           tamano: 40),
       title: Text(texto, style: Theme.of(context).textTheme.titleSmall),
+      subtitle: detalle == null ? null : Text(detalle!),
       trailing: const Icon(Icons.chevron_right, color: ColoresSalud.textoSuave),
     );
   }

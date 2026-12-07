@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
+import '../idioma/ambito.dart';
 import '../servicios/almacenamiento.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
-import 'textos.dart';
 
 class Consentimiento extends StatefulWidget {
   const Consentimiento({super.key, required this.almacenamiento});
@@ -15,52 +15,32 @@ class Consentimiento extends StatefulWidget {
 }
 
 class _Seccion {
-  const _Seccion(this.titulo, this.icono, this.lineas);
+  const _Seccion(this.clave, this.icono);
 
-  final String titulo;
+  /// Prefijo de las claves: `clave.t` (título) y `clave.b` (cuerpo).
+  final String clave;
   final IconData icono;
-  final List<String> lineas;
 }
 
 class _ConsentimientoState extends State<Consentimiento> {
   bool _mayorDeEdad = false;
 
   static const List<_Seccion> _secciones = [
-    _Seccion('Prototipo de investigación', Icons.science_outlined, [
-      'Esta aplicación es un prototipo de investigación de una tesis a cargo de '
-          '$tesistaNombre ($tesistaInstitucion). Contacto: $tesistaCorreo.',
-    ]),
-    _Seccion('Qué hace', Icons.mic_none, [
-      'Graba tu tos y un modelo de inteligencia artificial emite una alerta orientativa.',
-    ]),
-    _Seccion('Qué NO hace', Icons.block, [
-      '• No diagnostica ni indica qué enfermedad podría haber.',
-      '• No reemplaza una evaluación médica.',
-      '• Puede equivocarse en ambos sentidos: puede emitir una alerta sin que haya '
-          'ningún problema, y puede no emitirla aunque lo haya.',
-      '• El modelo se entrenó con datos públicos de otras poblaciones.',
-    ]),
-    _Seccion('Tus datos', Icons.lock_outline, [
-      '• El audio se procesa en este teléfono, sin internet. No se guarda ni se envía.',
-      '• No se te pide nombre ni DNI.',
-      '• En el teléfono solo se guardan el resultado, la fecha, la duración y los '
-          'tiempos de procesamiento.',
-      '• Puedes borrar el historial en cualquier momento.',
-      '• El tratamiento de datos está orientado a la Ley 29733, Ley de Protección '
-          'de Datos Personales.',
-    ]),
-    _Seccion('Participación', Icons.volunteer_activism_outlined, [
-      '• Es voluntaria. Puedes dejar de usar la aplicación cuando quieras.',
-      '• Si tienes dificultad para respirar, dolor en el pecho u otros síntomas '
-          'preocupantes, consulta a un profesional de la salud sin esperar el resultado.',
-    ]),
+    _Seccion('cons.s1', Icons.science_outlined),
+    _Seccion('cons.s2', Icons.mic_none),
+    _Seccion('cons.s3', Icons.block),
+    _Seccion('cons.s4', Icons.lock_outline),
+    _Seccion('cons.s5', Icons.volunteer_activism_outlined),
   ];
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Consentimiento')),
+      appBar: AppBar(
+        title: Text(context.t('cons.titulo')),
+        actions: const [BotonIdioma(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: Column(
           children: [
@@ -72,9 +52,9 @@ class _ConsentimientoState extends State<Consentimiento> {
                 itemBuilder: (_, i) {
                   final s = _secciones[i];
                   return TarjetaSeccion(
-                    titulo: s.titulo,
+                    titulo: context.t('${s.clave}.t'),
                     icono: s.icono,
-                    child: Text(s.lineas.join('\n'), style: tema.textTheme.bodyLarge),
+                    child: Text(context.t('${s.clave}.b'), style: tema.textTheme.bodyLarge),
                   );
                 },
               ),
@@ -94,8 +74,7 @@ class _ConsentimientoState extends State<Consentimiento> {
                     onChanged: (v) => setState(() => _mayorDeEdad = v ?? false),
                     controlAffinity: ListTileControlAffinity.leading,
                     contentPadding: EdgeInsets.zero,
-                    title: const Text('Confirmo que soy mayor de 18 años y que participo '
-                        'de forma voluntaria.'),
+                    title: Text(context.t('cons.check')),
                   ),
                   const SizedBox(height: 4),
                   FilledButton(
@@ -106,12 +85,12 @@ class _ConsentimientoState extends State<Consentimiento> {
                             nav.pop(true);
                           }
                         : null,
-                    child: const Text('Acepto'),
+                    child: Text(context.t('cons.acepto')),
                   ),
                   const SizedBox(height: 8),
                   OutlinedButton(
                     onPressed: () => Navigator.of(context).pop(false),
-                    child: const Text('No acepto'),
+                    child: Text(context.t('cons.noacepto')),
                   ),
                 ],
               ),

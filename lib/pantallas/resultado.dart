@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../idioma/ambito.dart';
 import '../modelos/resultado_tos.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
+import 'centro_salud.dart';
 
 class PantallaResultado extends StatelessWidget {
   const PantallaResultado({super.key, required this.resultado});
@@ -14,14 +16,12 @@ class PantallaResultado extends StatelessWidget {
     final tema = Theme.of(context);
     final alerta = resultado.alerta;
     final estilo = EstiloCategoria.de(resultado.categoria);
-    final mensaje = alerta
-        ? 'El modelo detectó en la grabación patrones acústicos que suele asociar con '
-            'personas con síntomas respiratorios. Se recomienda consultar a un '
-            'profesional de la salud.'
-        : 'El modelo no detectó en la grabación patrones de alerta. Esto no descarta '
-            'ninguna enfermedad. Si tienes síntomas, consulta a un profesional de la salud.';
+    String mensaje(BuildContext c) => c.t(alerta ? 'res.msg.alerta' : 'res.msg.sin');
     return Scaffold(
-      appBar: AppBar(title: const Text('Resultado')),
+      appBar: AppBar(
+        title: Text(context.t('res.titulo')),
+        actions: const [BotonIdioma(), SizedBox(width: 8)],
+      ),
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(MedidasSalud.margen),
@@ -34,7 +34,7 @@ class PantallaResultado extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       TarjetaSeccion(
-                        titulo: 'Resultado orientativo',
+                        titulo: context.t('res.tarjeta'),
                         icono: Icons.assignment_outlined,
                         acento: estilo.acento,
                         child: Column(
@@ -45,27 +45,29 @@ class PantallaResultado extends StatelessWidget {
                                 Icon(estilo.icono, color: estilo.acento, size: 30),
                                 const SizedBox(width: 10),
                                 Expanded(
-                                  child: Text(resultado.categoria.etiqueta,
+                                  child: Text(context.textos.categoria(resultado.categoria),
                                       style: tema.textTheme.headlineMedium
                                           ?.copyWith(color: estilo.acento)),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 10),
-                            Text(mensaje, style: tema.textTheme.bodyLarge),
+                            Text(mensaje(context), style: tema.textTheme.bodyLarge),
                           ],
                         ),
                       ),
                       const SizedBox(height: 12),
                       TarjetaSeccion(
-                        titulo: 'Detalle del modelo',
+                        titulo: context.t('res.detalle'),
                         icono: Icons.analytics_outlined,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Puntuación del modelo: ${resultado.puntuacion.toStringAsFixed(2)} '
-                              '(umbral ${resultado.umbral.toStringAsFixed(2)})',
+                              context.t('res.puntuacion', {
+                                'p': resultado.puntuacion.toStringAsFixed(2),
+                                'u': resultado.umbral.toStringAsFixed(2),
+                              }),
                               style: tema.textTheme.titleMedium,
                             ),
                             const SizedBox(height: 12),
@@ -76,19 +78,29 @@ class PantallaResultado extends StatelessWidget {
                             ),
                             const SizedBox(height: 12),
                             Text(
-                              'La puntuación NO es una probabilidad de enfermedad ni una medida '
-                              'de certeza clínica. El rendimiento del modelo es limitado.',
+                              context.t('res.nota'),
                               style: tema.textTheme.bodyMedium,
                             ),
                           ],
                         ),
                       ),
                       const SizedBox(height: 12),
-                      const BannerInformativo(texto: mensajeOrientativo),
+                      BannerInformativo(texto: context.t('aviso')),
+                      const SizedBox(height: 12),
+                      BotonVoz(
+                        etiquetaClave: 'voz.escuchar.res',
+                        construirTexto: (c) => c.t('voz.resultado', {
+                          'c': c.textos.categoria(resultado.categoria),
+                          'm': mensaje(c),
+                          'a': c.t('aviso'),
+                        }),
+                      ),
                       const SizedBox(height: 12),
                       Text(
-                        'Preproceso ${resultado.preprocesoMs} ms · '
-                        'inferencia ${resultado.inferenciaMs} ms',
+                        context.t('res.tiempos', {
+                          'a': '${resultado.preprocesoMs}',
+                          'b': '${resultado.inferenciaMs}',
+                        }),
                         textAlign: TextAlign.center,
                         style: tema.textTheme.bodySmall,
                       ),
@@ -97,9 +109,16 @@ class PantallaResultado extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const CentroSalud())),
+                icon: const Icon(Icons.local_hospital_outlined),
+                label: Text(context.t('res.centro')),
+              ),
+              const SizedBox(height: 8),
               FilledButton(
                 onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
-                child: const Text('Volver al inicio'),
+                child: Text(context.t('res.volver')),
               ),
             ],
           ),
