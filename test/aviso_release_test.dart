@@ -27,10 +27,10 @@ void main() {
     expect(find.text(textoAvisoNoRelease), findsOneWidget);
   });
 
-  test('la versión de la app es 1.0.1+2 en pubspec y en Acerca de', () {
+  test('la versión de la app es 1.1.0+3 en pubspec y en Acerca de', () {
     final m = RegExp(r'^version:\s*(\S+)', multiLine: true)
         .firstMatch(File('pubspec.yaml').readAsStringSync());
-    expect(m!.group(1), '1.0.1+2');
-    expect(versionApp, '1.0.1');
+    expect(m!.group(1), '1.1.0+3');
+    expect(versionApp, '1.1.0');
   });
 }

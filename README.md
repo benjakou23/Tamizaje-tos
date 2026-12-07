@@ -51,6 +51,28 @@ una probabilidad de enfermedad ni una medida de certeza clínica.
 Antes de analizar, la grabación debe durar entre 3 y 8 s y no ser casi silenciosa
 (RMS ≥ 0.005, constante `rmsMinimo` en `lib/servicios/validacion_audio.dart`).
 
+## Funciones de accesibilidad y apoyo
+
+Propuestas del Anexo 11 de la tesis, implementadas sin cambiar el modelo, el umbral ni el
+preprocesamiento:
+
+- **Cuestionario de síntomas y exposición** (antes de grabar): edad en rangos, tabaco, humo
+  de leña, duración de la tos y síntomas. Es **opcional**; las respuestas **no se guardan ni
+  se envían** y **no cambian la puntuación ni la categoría** del modelo. Si se marcan
+  síntomas de alarma (falta de aire, dolor en el pecho, tos con sangre) se recomienda consultar
+  a un profesional, aunque el resultado del modelo sea otro. La redacción de las preguntas
+  es un **borrador** pendiente de revisión por el asesor.
+- **Guía por voz**: botones "Escuchar" en el cuestionario, la grabación y el resultado, con la
+  síntesis de voz de Android (`flutter_tts`).
+- **Español y quechua**: selector de idioma (ES / QU), guardado en el teléfono. La traducción al
+  quechua sureño es un **borrador sin revisar por un hablante**; la app lo avisa en "Acerca
+  de" hasta que se marque como revisada (`traduccionQuechuaRevisada` en `lib/idioma/idioma.dart`).
+  Android no suele traer voz quechua: en ese caso la app lee con voz en español y lo avisa.
+- **Ruta al centro de salud**: abre la aplicación de mapas con la búsqueda "centro de salud"
+  (o el navegador) y muestra líneas de ayuda (SAMU 106, Infosalud 113; **confirmar los números
+  antes de usar la app con otras personas**). No contiene datos de establecimientos y la app no
+  envía la ubicación.
+
 ## Privacidad
 
 El audio se procesa en el teléfono, sin internet; no se guarda ni se envía. No se pide
@@ -68,7 +90,7 @@ Versiones con las que se desarrolló y probó (`flutter --version`):
 - Android SDK con `minSdk 26` (Android 8.0 o superior)
 - Java 21 (el JDK que trae Android Studio) y Gradle 8.14
 
-Dependencias directas (`pubspec.yaml`): `record`, `sqflite`, `path`, `tflite_flutter`.
+Dependencias directas (`pubspec.yaml`): `record`, `sqflite`, `path`, `tflite_flutter`, `flutter_tts`, `url_launcher`.
 
 ## Pruebas
 
@@ -79,6 +101,7 @@ flutter test
 ```
 
 Las pruebas leen los archivos con `File`, así que se ejecutan desde la raíz del proyecto.
+Las pantallas se prueban en anchos de 320 y 360 dp, en ambos idiomas y con letra grande.
 Comparan el preprocesamiento en Dart con el log-Mel calculado en Python
 (`test/fixtures/golden_v2/`).
 
