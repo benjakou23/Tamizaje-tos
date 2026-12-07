@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 
 import '../idioma/ambito.dart';
+import '../modelos/cuestionario.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
 import '../servicios/clasificador_tflite.dart';
@@ -10,6 +11,7 @@ import '../tema/tema_salud.dart';
 import 'acerca_de.dart';
 import 'centro_salud.dart';
 import 'consentimiento.dart';
+import 'cuestionario.dart';
 import 'grabacion.dart';
 import 'herramientas.dart';
 import 'historial.dart';
@@ -28,8 +30,13 @@ class Inicio extends StatelessWidget {
           MaterialPageRoute(builder: (_) => Consentimiento(almacenamiento: almacenamiento)));
       if (acepto != true) return;
     }
+    // Cuestionario opcional: volver atrás (null) cancela el análisis.
+    final respuestas = await nav
+        .push<RespuestasCuestionario>(MaterialPageRoute(builder: (_) => const Cuestionario()));
+    if (respuestas == null) return;
     await nav.push(MaterialPageRoute(
-        builder: (_) => Grabacion(almacenamiento: almacenamiento, clasificador: clasificador)));
+        builder: (_) => Grabacion(
+            almacenamiento: almacenamiento, clasificador: clasificador, respuestas: respuestas)));
   }
 
   void _abrirAcercaDe(BuildContext context) {

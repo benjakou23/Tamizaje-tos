@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../idioma/ambito.dart';
+import '../modelos/cuestionario.dart';
 import '../modelos/registro_historial.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
@@ -13,10 +14,18 @@ import '../tema/tema_salud.dart';
 import 'resultado.dart';
 
 class Grabacion extends StatefulWidget {
-  const Grabacion({super.key, required this.almacenamiento, required this.clasificador});
+  const Grabacion({
+    super.key,
+    required this.almacenamiento,
+    required this.clasificador,
+    this.respuestas,
+  });
 
   final Almacenamiento almacenamiento;
   final Clasificador clasificador;
+
+  /// Respuestas del cuestionario (solo se muestran en el resultado; no se guardan).
+  final RespuestasCuestionario? respuestas;
 
   @override
   State<Grabacion> createState() => _GrabacionState();
@@ -90,7 +99,7 @@ class _GrabacionState extends State<Grabacion> {
         fecha: DateTime.now(), duracion: duracion));
     if (!mounted) return;
     await Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => PantallaResultado(resultado: resultado)));
+        MaterialPageRoute(builder: (_) => PantallaResultado(resultado: resultado, respuestas: widget.respuestas)));
   }
 
   @override

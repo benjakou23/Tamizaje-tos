@@ -1,15 +1,19 @@
 import 'package:flutter/material.dart';
 
 import '../idioma/ambito.dart';
+import '../modelos/cuestionario.dart';
 import '../modelos/resultado_tos.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
 import 'centro_salud.dart';
 
 class PantallaResultado extends StatelessWidget {
-  const PantallaResultado({super.key, required this.resultado});
+  const PantallaResultado({super.key, required this.resultado, this.respuestas});
 
   final ResultadoTos resultado;
+
+  /// Respuestas del cuestionario, si las dio. No cambian la puntuación ni la categoría.
+  final RespuestasCuestionario? respuestas;
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +88,30 @@ class PantallaResultado extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (respuestas != null && respuestas!.tieneRespuestas) ...[
+                        const SizedBox(height: 12),
+                        TarjetaSeccion(
+                          titulo: context.t('q.res.titulo'),
+                          icono: Icons.fact_check_outlined,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              for (final linea in respuestas!.resumen(context.textos))
+                                Padding(
+                                  padding: const EdgeInsets.only(bottom: 4),
+                                  child: Text(linea, style: tema.textTheme.bodyMedium),
+                                ),
+                              const SizedBox(height: 4),
+                              Text(context.t('q.res.aviso'), style: tema.textTheme.bodySmall),
+                            ],
+                          ),
+                        ),
+                        if (respuestas!.senalesDeAlarma) ...[
+                          const SizedBox(height: 12),
+                          BannerInformativo(
+                              texto: context.t('q.res.alarma'), icono: Icons.priority_high),
+                        ],
+                      ],
                       const SizedBox(height: 12),
                       BannerInformativo(texto: context.t('aviso')),
                       const SizedBox(height: 12),

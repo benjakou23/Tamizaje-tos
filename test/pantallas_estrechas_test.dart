@@ -2,9 +2,11 @@
 // de los dos idiomas ni con letra agrandada (el quechua tiene palabras largas).
 import 'package:epoc_tos/idioma/ambito.dart';
 import 'package:epoc_tos/idioma/idioma.dart';
+import 'package:epoc_tos/modelos/cuestionario.dart';
 import 'package:epoc_tos/modelos/resultado_tos.dart';
 import 'package:epoc_tos/pantallas/acerca_de.dart';
 import 'package:epoc_tos/pantallas/centro_salud.dart';
+import 'package:epoc_tos/pantallas/cuestionario.dart';
 import 'package:epoc_tos/pantallas/onboarding.dart';
 import 'package:epoc_tos/pantallas/resultado.dart';
 import 'package:epoc_tos/servicios/ayuda.dart';
@@ -23,6 +25,17 @@ final Map<String, Widget Function()> _pantallas = {
   'resultado con alerta': () => const PantallaResultado(resultado: _alerta),
   'resultado sin alerta': () => const PantallaResultado(resultado: _sin),
   'centro de salud': () => const CentroSalud(),
+  'cuestionario': () => const Cuestionario(),
+  'resultado con cuestionario y alarma': () => const PantallaResultado(
+        resultado: _alerta,
+        respuestas: RespuestasCuestionario(
+          edad: RangoEdad.de60omas,
+          tabaquismo: Tabaquismo.exFumador,
+          humoLena: HumoLena.aDiario,
+          duracionTos: DuracionTos.masDe8Semanas,
+          sintomas: {Sintoma.faltaAire, Sintoma.dolorPecho, Sintoma.sangre},
+        ),
+      ),
   'acerca de': () => const AcercaDe(),
 };
 
