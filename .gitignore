@@ -58,3 +58,6 @@ key.properties
 *.aab
 /android/local.properties
 .claude/
+
+# Captura de Google Maps: muestra una ubicacion aproximada, solo local
+docs/capturas_v2/08_mapas_resultado.png

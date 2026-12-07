@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../idioma/ambito.dart';
@@ -139,6 +141,23 @@ class _FondoOndas extends StatelessWidget {
   }
 }
 
+/// Por debajo de este alto (dp) la primera página usa la marca compacta.
+const double alturaCompacta = 560;
+
+/// Alto de la ilustración de la página [indice] (desde 0) según el alto
+/// disponible [altoDisponible]. En pantallas bajas se reduce para que el título
+/// y el texto quepan sin desplazarse. Lo demás de la página ocupa unos 230 dp
+/// (páginas 2 y 3), 380 dp (primera) o 300 dp (primera con marca compacta).
+///
+/// Es continua y no decrece al crecer la pantalla: bajo [alturaCompacta] la
+/// primera página no supera el valor que tendría justo en el límite.
+double alturaIlustracion(double altoDisponible, int indice) {
+  if (indice != 0) return (altoDisponible - 230).clamp(110.0, 260.0);
+  if (altoDisponible >= alturaCompacta) return (altoDisponible - 380).clamp(110.0, 300.0);
+  final enElLimite = alturaCompacta - 380;
+  return math.min(altoDisponible - 300, enElLimite).clamp(110.0, 300.0);
+}
+
 class _Pagina extends StatelessWidget {
   const _Pagina({required this.indice});
 
@@ -151,6 +170,8 @@ class _Pagina extends StatelessWidget {
     final titulo = tema.textTheme.headlineMedium?.copyWith(
         fontSize: 27, fontWeight: FontWeight.w800, height: 1.2, color: ColoresSalud.sobrePrimarioContenedor);
     return LayoutBuilder(builder: (context, c) {
+      final compacto = c.maxHeight < alturaCompacta;
+      final alto = alturaIlustracion(c.maxHeight, indice);
       return SingleChildScrollView(
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: c.maxHeight),
@@ -159,9 +180,9 @@ class _Pagina extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                if (indice == 0) const _Marca(),
+                if (indice == 0) _Marca(compacta: compacto),
                 if (indice == 0) const SizedBox(height: 8),
-                _Ilustracion(indice: indice),
+                _Ilustracion(indice: indice, alto: alto),
                 const SizedBox(height: 20),
                 Text.rich(
                   TextSpan(children: [
@@ -188,14 +209,18 @@ class _Pagina extends StatelessWidget {
 
 /// Logo y nombre de la aplicación (solo en la primera página).
 class _Marca extends StatelessWidget {
-  const _Marca();
+  const _Marca({this.compacta = false});
+
+  /// En pantallas bajas: logo más chico y sin la frase debajo del nombre.
+  final bool compacta;
 
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     return Column(
       children: [
-        Image.asset('assets/imagenes/logo.png', width: 92, height: 92),
+        Image.asset('assets/imagenes/logo.png',
+            width: compacta ? 56 : 92, height: compacta ? 56 : 92),
         const SizedBox(height: 8),
         Text.rich(
           const TextSpan(children: [
@@ -206,18 +231,22 @@ class _Marca extends StatelessWidget {
           style: tema.textTheme.headlineMedium?.copyWith(
               fontSize: 30, fontWeight: FontWeight.w800, color: ColoresSalud.sobrePrimarioContenedor),
         ),
-        Text(context.t('onb.marca'),
-            textAlign: TextAlign.center,
-            style: tema.textTheme.bodyMedium?.copyWith(color: ColoresSalud.textoSuave)),
+        if (!compacta)
+          Text(context.t('onb.marca'),
+              textAlign: TextAlign.center,
+              style: tema.textTheme.bodyMedium?.copyWith(color: ColoresSalud.textoSuave)),
       ],
     );
   }
 }
 
 class _Ilustracion extends StatelessWidget {
-  const _Ilustracion({required this.indice});
+  const _Ilustracion({required this.indice, required this.alto});
 
   final int indice;
+
+  /// Alto máximo disponible para la ilustración.
+  final double alto;
 
   @override
   Widget build(BuildContext context) {
@@ -231,36 +260,38 @@ class _Ilustracion extends StatelessWidget {
           stops: [0.0, 0.12, 0.88, 1.0],
         ).createShader(r),
         blendMode: BlendMode.dstIn,
-        child: Image.asset('assets/imagenes/onboarding_1.png', fit: BoxFit.fitWidth),
+        child: Image.asset('assets/imagenes/onboarding_1.png', height: alto, fit: BoxFit.contain),
       );
     }
     final esPrivacidad = indice == 1;
+    // Todo proporcional a [alto] (260 es el tamaño original).
+    final k = alto / 260;
     return SizedBox(
-      height: 260,
-      width: 260,
+      height: alto,
+      width: alto,
       child: Stack(
         alignment: Alignment.center,
         children: [
           Container(
-            width: 230,
-            height: 230,
+            width: 230 * k,
+            height: 230 * k,
             decoration: const BoxDecoration(color: Color(0xFFE6F0FD), shape: BoxShape.circle),
           ),
           Icon(esPrivacidad ? Icons.smartphone : Icons.assignment_outlined,
-              size: 120, color: ColoresSalud.primario),
+              size: 120 * k, color: ColoresSalud.primario),
           Positioned(
-            right: 36,
-            bottom: 34,
+            right: 36 * k,
+            bottom: 34 * k,
             child: Container(
-              width: 64,
-              height: 64,
+              width: 64 * k,
+              height: 64 * k,
               decoration: BoxDecoration(
                 color: esPrivacidad ? ColoresSalud.primario : ColoresSalud.secundario,
                 shape: BoxShape.circle,
-                border: Border.all(color: Colors.white, width: 4),
+                border: Border.all(color: Colors.white, width: 4 * k),
               ),
               child: Icon(esPrivacidad ? Icons.lock_outline : Icons.check,
-                  color: Colors.white, size: 32),
+                  color: Colors.white, size: 32 * k),
             ),
           ),
         ],

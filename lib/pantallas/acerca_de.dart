@@ -39,7 +39,7 @@ class _AcercaDeState extends State<AcercaDe> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.t('acerca.titulo')),
-        actions: const [BotonIdioma(), SizedBox(width: 8)],
+        actions: const [BotonIdioma(sobreBarra: true), SizedBox(width: 8)],
       ),
       body: SafeArea(
         child: SingleChildScrollView(

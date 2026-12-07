@@ -313,12 +313,17 @@ Future<void> mostrarSelectorIdioma(BuildContext context) {
 }
 
 /// Botón pequeño con el idioma actual (ES, QU) que abre el selector.
+/// [sobreBarra]: true cuando va dentro de la barra azul (texto blanco; con el
+/// color normal quedaría azul sobre azul y no se vería).
 class BotonIdioma extends StatelessWidget {
-  const BotonIdioma({super.key});
+  const BotonIdioma({super.key, this.sobreBarra = false});
+
+  final bool sobreBarra;
 
   @override
   Widget build(BuildContext context) {
     return TextButton.icon(
+      style: sobreBarra ? TextButton.styleFrom(foregroundColor: Colors.white) : null,
       onPressed: () => mostrarSelectorIdioma(context),
       icon: const Icon(Icons.translate, size: 20),
       label: Text(context.idioma.codigo.toUpperCase()),

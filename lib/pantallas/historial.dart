@@ -55,7 +55,7 @@ class _HistorialState extends State<Historial> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.t('hist.titulo')),
-        actions: const [BotonIdioma(), SizedBox(width: 8)],
+        actions: const [BotonIdioma(sobreBarra: true), SizedBox(width: 8)],
       ),
       body: SafeArea(
         child: FutureBuilder<List<RegistroHistorial>>(

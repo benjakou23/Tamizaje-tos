@@ -78,4 +78,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Se procesa sin internet'), findsOneWidget);
   });
+
+  group('alturaIlustracion (tamaño según el alto disponible)', () {
+    test('pantalla alta: tope de cada página', () {
+      expect(alturaIlustracion(800, 0), 300);
+      expect(alturaIlustracion(800, 1), 260);
+      expect(alturaIlustracion(800, 2), 260);
+    });
+
+    test('pantalla baja: la ilustración se reduce', () {
+      expect(alturaIlustracion(450, 0), lessThan(alturaIlustracion(800, 0)));
+      expect(alturaIlustracion(450, 1), lessThan(alturaIlustracion(800, 1)));
+    });
+
+    test('nunca baja de 110 dp ni sube del tope, y no decrece al crecer la pantalla', () {
+      for (final i in [0, 1, 2]) {
+        double anterior = 0;
+        for (var h = 200.0; h <= 1200; h += 10) {
+          final a = alturaIlustracion(h, i);
+          expect(a, inInclusiveRange(110, i == 0 ? 300 : 260));
+          expect(a, greaterThanOrEqualTo(anterior));
+          anterior = a;
+        }
+      }
+    });
+  });
 }

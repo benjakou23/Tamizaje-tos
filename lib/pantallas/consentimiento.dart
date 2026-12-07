@@ -39,7 +39,7 @@ class _ConsentimientoState extends State<Consentimiento> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.t('cons.titulo')),
-        actions: const [BotonIdioma(), SizedBox(width: 8)],
+        actions: const [BotonIdioma(sobreBarra: true), SizedBox(width: 8)],
       ),
       body: SafeArea(
         child: Column(

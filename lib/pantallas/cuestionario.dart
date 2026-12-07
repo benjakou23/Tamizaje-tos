@@ -78,7 +78,7 @@ class _CuestionarioState extends State<Cuestionario> {
     return Scaffold(
       appBar: AppBar(
         title: Text(context.t('q.titulo')),
-        actions: const [BotonIdioma(), SizedBox(width: 8)],
+        actions: const [BotonIdioma(sobreBarra: true), SizedBox(width: 8)],
       ),
       body: SafeArea(
         child: Column(
