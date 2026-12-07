@@ -8,6 +8,7 @@ import 'package:epoc_tos/pantallas/cuestionario.dart';
 import 'package:epoc_tos/pantallas/resultado.dart';
 import 'package:epoc_tos/servicios/ayuda.dart';
 import 'package:epoc_tos/servicios/voz.dart';
+import 'package:epoc_tos/tema/componentes.dart';
 import 'package:epoc_tos/tema/tema_salud.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -220,21 +221,13 @@ void main() {
       expect(r, isNull);
     });
 
-    testWidgets('las etiquetas de las fichas pueden saltar de línea (no se cortan)', (tester) async {
+    testWidgets('las opciones usan FichaOpcion (crece con el texto), no fichas de altura fija',
+        (tester) async {
       _pantallaGrande(tester);
       await tester.pumpWidget(_app(const Cuestionario()));
-      final etiquetas = <Text>[
-        ...tester.widgetList<Text>(find.descendant(
-            of: find.byType(ChoiceChip), matching: find.byType(Text))),
-        ...tester.widgetList<Text>(find.descendant(
-            of: find.byType(FilterChip), matching: find.byType(Text))),
-      ];
-      // Las fichas de abajo no están construidas hasta desplazarse; con las visibles basta.
-      expect(etiquetas, isNotEmpty);
-      for (final etiqueta in etiquetas) {
-        expect(etiqueta.softWrap, isTrue, reason: '${etiqueta.data} debe poder saltar de línea');
-        expect(etiqueta.maxLines, 2, reason: etiqueta.data);
-      }
+      expect(find.byType(FichaOpcion), findsWidgets);
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
     });
 
     testWidgets('el síntoma más largo, marcado, no desborda a 320 dp con letra grande', (tester) async {
@@ -254,6 +247,12 @@ void main() {
       ));
       await _tocar(tester, 'Falta de aire o dificultad para respirar');
       expect(tester.takeException(), isNull);
+      // Marcada: muestra la marca de verificación y el texto completo (sin recortes).
+      final ficha = find.ancestor(
+          of: find.text('Falta de aire o dificultad para respirar'),
+          matching: find.byType(FichaOpcion));
+      expect(tester.widget<FichaOpcion>(ficha).marcada, isTrue);
+      expect(find.descendant(of: ficha, matching: find.byIcon(Icons.check)), findsOneWidget);
     });
 
     testWidgets('dice que es opcional y que no se guarda ni cambia el resultado', (tester) async {

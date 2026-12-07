@@ -180,4 +180,53 @@ void main() {
       expect(tester.takeException(), isNull);
     }
   });
+
+  group('FichaOpcion', () {
+    Widget app(Widget hijo, {double ancho = 200}) => MaterialApp(
+        theme: construirTema(),
+        home: Scaffold(body: Center(child: SizedBox(width: ancho, child: hijo))));
+    const largo = 'Falta de aire o dificultad para respirar';
+
+    testWidgets('con texto largo en un espacio angosto la ficha crece y no desborda',
+        (tester) async {
+      await tester.pumpWidget(app(
+          const Wrap(children: [FichaOpcion(texto: largo, marcada: true, alTocar: _nada)])));
+      expect(tester.takeException(), isNull);
+      final alto = tester.getSize(find.byType(FichaOpcion)).height;
+      expect(alto, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('el alto crece con más texto y siempre mide 48 dp como mínimo', (tester) async {
+      await tester.pumpWidget(app(
+          const Wrap(children: [FichaOpcion(texto: 'Sí', marcada: false, alTocar: _nada)])));
+      expect(tester.getSize(find.byType(FichaOpcion)).height, greaterThanOrEqualTo(48));
+      await tester.pumpWidget(app(const Wrap(
+          children: [FichaOpcion(texto: largo + largo + largo, marcada: false, alTocar: _nada)])));
+      expect(tester.takeException(), isNull);
+      expect(tester.getSize(find.byType(FichaOpcion)).height, greaterThan(48));
+    });
+
+    testWidgets('marcada muestra la verificación; sin marcar, no', (tester) async {
+      await tester.pumpWidget(app(const FichaOpcion(texto: 'A', marcada: true, alTocar: _nada)));
+      expect(find.byIcon(Icons.check), findsOneWidget);
+      await tester.pumpWidget(app(const FichaOpcion(texto: 'A', marcada: false, alTocar: _nada)));
+      expect(find.byIcon(Icons.check), findsNothing);
+    });
+
+    testWidgets('avisa al tocarla', (tester) async {
+      var toques = 0;
+      await tester.pumpWidget(
+          app(FichaOpcion(texto: 'A', marcada: false, alTocar: () => toques++)));
+      await tester.tap(find.byType(FichaOpcion));
+      expect(toques, 1);
+    });
+
+    test('texto marcado sobre su fondo cumple contraste AA', () {
+      expect(contraste(ColoresSalud.sobreSinAlertaContenedor, ColoresSalud.sinAlertaContenedor),
+          greaterThanOrEqualTo(4.5));
+      expect(contraste(ColoresSalud.texto, ColoresSalud.fondo), greaterThanOrEqualTo(4.5));
+    });
+  });
 }
+
+void _nada() {}

@@ -62,10 +62,10 @@ class _CuestionarioState extends State<Cuestionario> {
         runSpacing: 8,
         children: [
           for (final v in valores)
-            ChoiceChip(
-              label: _EtiquetaFicha(context.t('$grupo.${v.name}')),
-              selected: actual == v,
-              onSelected: (marcado) => setState(() => alCambiar(marcado ? v : null)),
+            FichaOpcion(
+              texto: context.t('$grupo.${v.name}'),
+              marcada: actual == v,
+              alTocar: () => setState(() => alCambiar(actual == v ? null : v)),
             ),
         ],
       ),
@@ -130,11 +130,11 @@ class _CuestionarioState extends State<Cuestionario> {
                       runSpacing: 8,
                       children: [
                         for (final s in Sintoma.values)
-                          FilterChip(
-                            label: _EtiquetaFicha(context.t('q.sint.${s.name}')),
-                            selected: _sintomas.contains(s),
-                            onSelected: (marcado) => setState(
-                                () => marcado ? _sintomas.add(s) : _sintomas.remove(s)),
+                          FichaOpcion(
+                            texto: context.t('q.sint.${s.name}'),
+                            marcada: _sintomas.contains(s),
+                            alTocar: () => setState(
+                                () => _sintomas.contains(s) ? _sintomas.remove(s) : _sintomas.add(s)),
                           ),
                       ],
                     ),
@@ -173,15 +173,3 @@ class _CuestionarioState extends State<Cuestionario> {
   }
 }
 
-/// Texto de una ficha de respuesta. Las fichas de Flutter no dejan saltar de línea
-/// por defecto y cortan el texto largo (p. ej. "Falta de aire o dificultad para
-/// respirar" al marcarse, que agrega una marca de verificación); aquí se permiten
-/// dos líneas.
-class _EtiquetaFicha extends StatelessWidget {
-  const _EtiquetaFicha(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) => Text(texto, softWrap: true, maxLines: 2);
-}

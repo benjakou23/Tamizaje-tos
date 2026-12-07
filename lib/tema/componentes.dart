@@ -330,3 +330,66 @@ class BotonIdioma extends StatelessWidget {
     );
   }
 }
+
+/// Opción de respuesta seleccionable (reemplaza a ChoiceChip/FilterChip, que no
+/// crecen con textos largos y cortan la segunda línea). Crece con el texto,
+/// muestra una marca cuando está elegida y mide al menos 48 dp de alto.
+class FichaOpcion extends StatelessWidget {
+  const FichaOpcion({
+    super.key,
+    required this.texto,
+    required this.marcada,
+    required this.alTocar,
+  });
+
+  final String texto;
+  final bool marcada;
+  final VoidCallback alTocar;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    final colorTexto = marcada ? ColoresSalud.sobreSinAlertaContenedor : ColoresSalud.texto;
+    return Semantics(
+      button: true,
+      selected: marcada,
+      child: Material(
+        color: marcada ? ColoresSalud.sinAlertaContenedor : ColoresSalud.fondo,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(MedidasSalud.radioBoton),
+          side: BorderSide(
+              color: marcada ? ColoresSalud.secundario : ColoresSalud.borde,
+              width: marcada ? 1.5 : 1),
+        ),
+        child: InkWell(
+          customBorder: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(MedidasSalud.radioBoton)),
+          onTap: alTocar,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (marcada) ...[
+                    Icon(Icons.check, size: 18, color: colorTexto),
+                    const SizedBox(width: 8),
+                  ],
+                  Flexible(
+                    child: Text(
+                      texto,
+                      softWrap: true,
+                      style: tema.textTheme.bodyMedium
+                          ?.copyWith(color: colorTexto, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
