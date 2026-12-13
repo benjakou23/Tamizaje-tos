@@ -128,8 +128,15 @@ muestra el aviso. En el emulador Medium Phone API 37 las 3 toses dieron 0.996 y 
 | 25 a 30 | Resultado (pantalla de demostración): con cuestionario, señal de alarma, voz en español y en quechua |
 | 31 a 33 | Herramientas de prueba y Autoprueba |
 | 34 | Filtro de tos en el emulador (pantalla de demostración): puntuación de tos de cada audio y aviso que ve la persona |
+| 35 | Búsqueda "centro de salud" abierta en el navegador (Chrome, con la app de Maps desactivada), la misma dirección que usa la app si no hay aplicación de mapas. Ubicación **simulada** en el centro de Lima |
+| 36 | Ícono de la app en la pantalla de inicio de Android (emulador Medium Phone API 37) |
 
-La captura de Google Maps no se incluye: muestra una zona geográfica.
+La captura de Google Maps no se incluye: muestra una zona geográfica. La 35 usa una ubicación simulada (Plaza Dos de Mayo, Lima), no la real.
+
+Del informe anterior (`docs/capturas/`, versión 1.0.1) siguen valiendo: historial (05 y 22), los dos resultados con
+ruido ambiental (20b y 21), Herramientas (08), Benchmark (12 a 16) y la vista previa del ícono (00). Con el filtro de
+tos de esta versión, las dos grabaciones de ruido ambiental ya no llegarían al modelo: se mostraría el aviso de la
+captura 34.
 
 ## 6. Compilación
 
