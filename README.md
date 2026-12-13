@@ -51,6 +51,14 @@ una probabilidad de enfermedad ni una medida de certeza clínica.
 Antes de analizar, la grabación debe durar entre 3 y 8 s y no ser casi silenciosa
 (RMS ≥ 0.005, constante `rmsMinimo` en `lib/servicios/validacion_audio.dart`).
 
+Después se aplica un filtro de tos con YAMNet (Google, licencia Apache 2.0, entrenado con
+AudioSet): la grabación se corta en ventanas de ~1 s (15600 muestras, salto de 8000) y se
+acepta solo si la clase Cough puntúa >= 0.3 (`umbralTos`) en al menos una ventana. Con la
+calibración de `tool/calibrar_detector_tos.py`, 12 grabaciones de tos real dieron un máximo
+de Cough de 0.98 a 0.996, y voz en español, ruido, tonos, golpes y ventilador dieron 0.000.
+El umbral 0.3 es de partida, no validado con grabaciones de este teléfono. El filtro se
+ejecuta antes del clasificador y no cambia el modelo ni su umbral.
+
 ## Funciones de accesibilidad y apoyo
 
 Propuestas del Anexo 11 de la tesis, implementadas sin cambiar el modelo, el umbral ni el
@@ -145,6 +153,9 @@ pantalla encendida, batería sobre 30 % y sin otras apps abiertas.
   comportamiento con datos externos; el rendimiento fue limitado.
   https://github.com/iiscleap/Coswara-Data. **Este repositorio no incluye ningún audio
   de Coswara.**
+
+- **YAMNet** (licencia Apache 2.0): modelo de Google entrenado con AudioSet, usado como
+  filtro de tos previo al clasificador (`assets/modelo/yamnet.tflite`).
 
 ## Licencia
 

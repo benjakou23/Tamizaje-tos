@@ -6,6 +6,7 @@ import '../modelos/cuestionario.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
 import '../servicios/clasificador_tflite.dart';
+import '../servicios/detector_tos.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
 import 'acerca_de.dart';
@@ -18,10 +19,16 @@ import 'historial.dart';
 import 'textos.dart';
 
 class Inicio extends StatelessWidget {
-  const Inicio({super.key, required this.almacenamiento, required this.clasificador});
+  const Inicio({
+    super.key,
+    required this.almacenamiento,
+    required this.clasificador,
+    this.detector = const DetectorTosPermisivo(),
+  });
 
   final Almacenamiento almacenamiento;
   final Clasificador clasificador;
+  final DetectorTos detector;
 
   Future<void> _analizar(BuildContext context) async {
     final nav = Navigator.of(context);
@@ -36,7 +43,10 @@ class Inicio extends StatelessWidget {
     if (respuestas == null) return;
     await nav.push(MaterialPageRoute(
         builder: (_) => Grabacion(
-            almacenamiento: almacenamiento, clasificador: clasificador, respuestas: respuestas)));
+            almacenamiento: almacenamiento,
+            clasificador: clasificador,
+            detector: detector,
+            respuestas: respuestas)));
   }
 
   void _abrirAcercaDe(BuildContext context) {

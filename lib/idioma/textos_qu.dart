@@ -78,6 +78,7 @@ const Map<String, String> textosQu = {
   'grab.corta': "Pisipaqpas kimsa sikundu ujuy necesitakun. Musuqmanta grabaytam ruway.",
   'grab.silencio': "Mana allin uyarikunchu. Astawan upallaq kitipi musuqmanta grabay, "
       "telefonutapas astawan qayllaman apamuy.",
+  'grab.sintos': "Grabaypi ujuy mana uyarikurqanchu. Telefonuykiman qayllaman iskay utaq kimsa kutita ujuy, chaymanta musuqmanta grabay.",
 
   // Resultado
   'res.titulo': "Lluqsisqan",

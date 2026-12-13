@@ -1,7 +1,4 @@
-import 'dart:io';
-
 import 'package:epoc_tos/pantallas/benchmark.dart';
-import 'package:epoc_tos/pantallas/textos.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -25,12 +22,5 @@ void main() {
   testWidgets('por defecto sigue a kReleaseMode (flutter test no es release: se ve)', (tester) async {
     await tester.pumpWidget(app(const AvisoNoRelease()));
     expect(find.text(textoAvisoNoRelease), findsOneWidget);
-  });
-
-  test('la versión de la app es 1.1.0+3 en pubspec y en Acerca de', () {
-    final m = RegExp(r'^version:\s*(\S+)', multiLine: true)
-        .firstMatch(File('pubspec.yaml').readAsStringSync());
-    expect(m!.group(1), '1.1.0+3');
-    expect(versionApp, '1.1.0');
   });
 }

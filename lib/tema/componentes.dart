@@ -393,3 +393,35 @@ class FichaOpcion extends StatelessWidget {
     );
   }
 }
+
+/// Caja de aviso de la pantalla de grabación (permiso, corta, silencio, sin tos).
+/// [clave] es la clave de texto que se muestra.
+class AvisoGrabacion extends StatelessWidget {
+  const AvisoGrabacion(this.clave, {super.key});
+
+  final String clave;
+
+  @override
+  Widget build(BuildContext context) {
+    final tema = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: ColoresSalud.alertaContenedor,
+        borderRadius: BorderRadius.circular(MedidasSalud.radioBoton),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.info_outline, size: 20, color: ColoresSalud.sobreAlertaContenedor),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(context.t(clave),
+                style: tema.textTheme.bodyMedium
+                    ?.copyWith(color: ColoresSalud.sobreAlertaContenedor)),
+          ),
+        ],
+      ),
+    );
+  }
+}

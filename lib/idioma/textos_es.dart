@@ -72,6 +72,8 @@ const Map<String, String> textosEs = {
   'grab.permiso': 'Se necesita permiso de micrófono para grabar la tos.',
   'grab.corta': 'Se necesitan al menos 3 segundos de tos. Intenta grabar de nuevo.',
   'grab.silencio': mensajeCasiSilencio,
+  'grab.sintos':
+      'No se detectó tos en la grabación. Tose 2 o 3 veces cerca del teléfono y vuelve a grabar.',
 
   // Resultado
   'res.titulo': 'Resultado',

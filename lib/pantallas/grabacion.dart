@@ -7,8 +7,8 @@ import '../modelos/cuestionario.dart';
 import '../modelos/registro_historial.dart';
 import '../servicios/almacenamiento.dart';
 import '../servicios/clasificador.dart';
+import '../servicios/detector_tos.dart';
 import '../servicios/grabadora.dart';
-import '../servicios/validacion_audio.dart';
 import '../tema/componentes.dart';
 import '../tema/tema_salud.dart';
 import 'resultado.dart';
@@ -18,11 +18,13 @@ class Grabacion extends StatefulWidget {
     super.key,
     required this.almacenamiento,
     required this.clasificador,
+    this.detector = const DetectorTosPermisivo(),
     this.respuestas,
   });
 
   final Almacenamiento almacenamiento;
   final Clasificador clasificador;
+  final DetectorTos detector;
 
   /// Respuestas del cuestionario (solo se muestran en el resultado; no se guardan).
   final RespuestasCuestionario? respuestas;
@@ -76,21 +78,14 @@ class _GrabacionState extends State<Grabacion> {
     });
     final audio = await _grabadora.detener();
     final duracion = Duration(milliseconds: audio.length * 1000 ~/ Grabadora.sampleRate);
-    if (audio.length < Grabadora.minSegundos * Grabadora.sampleRate) {
+    final rechazo = await claveRechazo(audio, widget.detector,
+        minMuestras: Grabadora.minSegundos * Grabadora.sampleRate);
+    if (rechazo != null) {
       if (!mounted) return;
       setState(() {
         _procesando = false;
         _nivel = 0;
-        _mensaje = 'grab.corta';
-      });
-      return;
-    }
-    if (esCasiSilencio(audio)) {
-      if (!mounted) return;
-      setState(() {
-        _procesando = false;
-        _nivel = 0;
-        _mensaje = 'grab.silencio';
+        _mensaje = rechazo;
       });
       return;
     }
@@ -180,26 +175,7 @@ class _GrabacionState extends State<Grabacion> {
               ],
               if (_mensaje != null) ...[
                 const SizedBox(height: 16),
-                Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: ColoresSalud.alertaContenedor,
-                    borderRadius: BorderRadius.circular(MedidasSalud.radioBoton),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(Icons.info_outline,
-                          size: 20, color: ColoresSalud.sobreAlertaContenedor),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(context.t(_mensaje!),
-                            style: tema.textTheme.bodyMedium
-                                ?.copyWith(color: ColoresSalud.sobreAlertaContenedor)),
-                      ),
-                    ],
-                  ),
-                ),
+                AvisoGrabacion(_mensaje!),
               ],
               const Spacer(),
               if (_procesando)

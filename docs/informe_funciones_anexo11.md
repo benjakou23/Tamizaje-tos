@@ -5,19 +5,19 @@ Lo que no se probó se dice expresamente.
 
 ## 1. Alcance
 
-El Anexo 11 propone seis funciones. Se implementaron cuatro; las otras dos siguen sin implementarse.
+El Anexo 11 propone seis funciones. Siguen sin implementarse el modo salud y la calibración con datos locales.
 
 | Función del Anexo 11 | Estado | Notas |
 |---|---|---|
 | Cuestionario de riesgo | **Implementada** como *Cuestionario de síntomas y exposición* | Opcional; no se guarda; no cambia el resultado del modelo. La palabra "riesgo" no se usa en la app (regla de redacción) |
 | Guía por voz y multilingüe | **Implementada** (voz + español y quechua) | Quechua: **borrador sin revisar por un hablante** |
 | Ruta al centro de salud | **Implementada** | Abre mapas y marcador; sin datos de establecimientos |
-| Detección de tos | No implementada | Requiere un detector validado |
+| Detección de tos | **Implementada** como filtro previo con YAMNet | Rechaza grabaciones sin tos antes del modelo. Umbral de partida, sin validar con grabaciones del teléfono |
 | Modo salud | No implementada | Requiere aprobación ética y esquema de datos protegido |
 | Calibración con datos locales | No implementada | Requiere grabaciones de población peruana |
 
 El modelo (`cnn_propia_rango_dinamico.tflite`, SHA-256 `e2536b6f…25eb`), el umbral 0.6199 y el preprocesamiento
-**no cambiaron**. La Autoprueba con el APK final da 9 de 9 audios dentro de ±0.01.
+**no cambiaron**. El filtro de tos solo decide si la grabación pasa al modelo; no toca su entrada ni su salida. La Autoprueba con el APK final da 9 de 9 audios dentro de ±0.01.
 
 ## 2. Qué hace cada función
 
@@ -54,6 +54,17 @@ El modelo (`cnn_propia_rango_dinamico.tflite`, SHA-256 `e2536b6f…25eb`), el um
   **113**. **Los números están puestos de memoria y deben confirmarse.**
 - Aclara que la app no envía la ubicación. La búsqueda y la ubicación las resuelve la aplicación de mapas.
 
+**Filtro de tos (detección de tos)**
+- Después de comprobar la duración y el silencio, y antes del modelo, la grabación pasa por **YAMNet** (Google,
+  licencia Apache 2.0, entrenado con AudioSet; 521 clases de sonido). El archivo es `assets/modelo/yamnet.tflite`
+  (4.1 MB, SHA-256 `4d8b4a53…4faf`), en el teléfono y sin internet.
+- El audio se corta en ventanas de 0.975 s con salto de 0.5 s. Si en ninguna la clase *Cough* llega a **0.3**, la
+  app muestra "No se detectó tos en la grabación. Tose 2 o 3 veces cerca del teléfono y vuelve a grabar." No se
+  analiza, no se guarda en el historial y no se pasa al resultado.
+- Calibración (`tool/calibrar_detector_tos.py`): las 12 grabaciones de tos de COUGHVID del proyecto dieron un máximo
+  de *Cough* entre 0.98 y 0.996; voz en español, ruido, tonos, acordes, golpes y ruido de ventilador dieron 0.000.
+  El umbral 0.3 deja margen para toses más débiles, pero **no está validado con grabaciones del teléfono**.
+
 **Otros cambios de esta versión**
 - Ícono de la aplicación y onboarding de tres pantallas (descritos en el informe anterior).
 - Dependencias nuevas: `flutter_tts` y `url_launcher`.
@@ -64,7 +75,7 @@ El modelo (`cnn_propia_rango_dinamico.tflite`, SHA-256 `e2536b6f…25eb`), el um
 | Comprobación | Resultado |
 |---|---|
 | `flutter analyze lib test tool` | Sin problemas |
-| `flutter test` | **251 pruebas pasan** (antes 123) |
+| `flutter test` | **263 pruebas pasan** (antes 123) |
 | Pruebas nuevas | idioma (claves iguales en ES y QU, marcadores coincidentes), voz, centro de salud, cuestionario, bienvenida en pantallas bajas, botón de idioma y fichas de respuesta |
 | Pantallas a 320 y 360 dp, en ambos idiomas, con letra 1.3x | Sin desbordes (prueba automática) |
 | Release compila | Sí, sin advertencias nuevas |
@@ -96,6 +107,11 @@ aparte (`tool/demo_resultado.dart`) que clasifica `largo_00.wav` con el modelo r
 ejemplo. Es la misma pantalla de resultado de la app, pero **no es el flujo real de grabación**. Las capturas 25 a 30
 salen de ahí. No se incluyó en el APK entregado.
 
+**Demostración del filtro de tos.** Con la misma idea, `tool/demo_detector_tos.dart` corre YAMNet en el teléfono
+sobre las 3 toses de la Autoprueba y sobre 4 audios generados (tono, ruido blanco, acorde y melodía con percusión), y
+muestra el aviso. En el emulador Medium Phone API 37 las 3 toses dieron 0.996 y pasan; los 4 audios generados dieron
+0.000 y se rechazan (captura 34), igual que en Python. Con música grabada de verdad todavía no se probó.
+
 ## 5. Capturas (`docs/capturas_v2/`)
 
 | Archivos | Contenido |
@@ -111,6 +127,7 @@ salen de ahí. No se incluyó en el APK entregado.
 | 06_acerca_de_arriba, 23 | Acerca de, con el aviso de traducción en borrador |
 | 25 a 30 | Resultado (pantalla de demostración): con cuestionario, señal de alarma, voz en español y en quechua |
 | 31 a 33 | Herramientas de prueba y Autoprueba |
+| 34 | Filtro de tos en el emulador (pantalla de demostración): puntuación de tos de cada audio y aviso que ve la persona |
 
 La captura de Google Maps no se incluye: muestra una zona geográfica.
 
@@ -131,5 +148,6 @@ El hash vale para ese archivo; si se recompila, cambia. El APK sigue firmado con
 1. Que el asesor revise las preguntas del cuestionario, los rangos y los cortes de duración.
 2. Que un hablante de quechua revise todos los textos (luego, poner `traduccionQuechuaRevisada = true`).
 3. Confirmar los números 106 y 113.
-4. Instalar y probar el APK en el Redmi 13: voz, mapas, llamada y el flujo completo con micrófono real.
-5. Las tres funciones del Anexo 11 que siguen sin implementarse (detección de tos, modo salud, calibración local).
+4. Instalar y probar el APK en el Redmi 13: voz, mapas, llamada y el flujo completo con micrófono real, incluido el
+   filtro de tos con toses reales (que no rechace toses débiles) y con música, voz y ruido de la calle.
+5. Las dos funciones del Anexo 11 que siguen sin implementarse (modo salud y calibración local).
